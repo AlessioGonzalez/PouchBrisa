@@ -1,0 +1,9 @@
+/build/
+/.build/
+/.swiftpm/
+.DS_Store
+DerivedData/
+*.xcuserstate
+xcuserdata/
+__pycache__/
+REVISION-CLAUDE.md
