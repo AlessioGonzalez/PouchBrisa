@@ -17,14 +17,19 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.88em}
 [hidden]{display:none!important}
 .saltar{position:absolute;left:-99rem;background:#fff;padding:.6rem 1rem;z-index:20}.saltar:focus{left:1rem;top:1rem}
 .cab,.portada{background:var(--cielo)}
-.cab{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.3rem var(--lado)}
+.cab{position:relative;z-index:3;background:none!important;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.3rem var(--lado)}
 .marca{display:flex;align-items:center;gap:.6rem;font-size:1.3rem;text-decoration:none}
 .cab nav{display:flex;gap:1.8rem}.cab a,footer a{min-height:2.75rem;display:inline-flex;align-items:center}.cab nav a{text-decoration:none}.cab nav a:hover{text-decoration:underline}
 
-.portada{position:relative;overflow:hidden;padding:clamp(1.5rem,4vw,3.5rem) var(--lado) clamp(2.5rem,5vw,4.5rem)}
-h1{font-size:clamp(2.9rem,7.6vw,7.4rem);line-height:.95;letter-spacing:-.055em}
-.entrada{position:relative;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:1.4rem 3rem;margin:1.6rem 0 clamp(2rem,4vw,3.4rem)}
-.entrada p{font-size:1.3rem;max-width:44ch}
+.portada{position:relative;overflow:hidden;margin-top:-5.6rem;padding:calc(5.6rem + clamp(.8rem,2vw,2rem)) var(--lado) clamp(2.5rem,5vw,4.5rem)}
+/* Escena 3D: el viento ocupa toda la portada; #sitio marca dónde van Kibi y la papelera. */
+.aire{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s;pointer-events:none}
+[data-listo] .aire{opacity:1}[data-listo] .kibi,[data-listo] .papelera{display:none}
+.portada>:not(.aire){position:relative}
+.sitio{position:absolute!important;right:var(--lado);top:4.6rem;width:43%;height:min(36vw,33rem)}
+h1{font-size:clamp(3.1rem,7.6vw,7.4rem);line-height:.95;letter-spacing:-.055em}
+.entrada{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:1.2rem 2.4rem;margin:1.6rem 0 clamp(1.6rem,3vw,2.6rem)}
+.entrada p{font-size:1.25rem;max-width:33ch}
 /* Kibi sopla y las hojas marcadas vuelan a la Papelera. */
 .kibi{position:absolute;right:0;bottom:calc(100% + 1.2rem);width:clamp(9rem,17vw,17rem);overflow:visible;pointer-events:none}
 .kibi .boca,.soplo{opacity:0}
@@ -81,14 +86,25 @@ section:not(.portada){padding:clamp(4rem,9vw,8rem) var(--lado)}
 .noche .peana{background:#6d8388}
 .reflejo{display:block;width:100%;height:auto;margin-top:.4rem;transform:scaleY(-1);opacity:.3;border-radius:11px;-webkit-mask:linear-gradient(transparent 72%,#000);mask:linear-gradient(transparent 72%,#000)}
 .kibi-mesa{position:absolute;right:-15%;top:43%;width:15%;height:auto}
-.par{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:2.5rem 5rem;align-items:start}
-.par .grande{font-size:1.3rem;margin-top:1.2rem}
-.sitios{margin:0}
-.sitios div{display:grid;grid-template-columns:1.1rem minmax(0,1fr);column-gap:1rem;padding:1.3rem 0;border-bottom:1px solid #b9d5da}
-.sitios div:first-child{padding-top:0}
-.sitios i{width:1.1rem;height:1.1rem;border-radius:50%;background:var(--c);margin-top:.4rem}
-.sitios dt{font-size:1.5rem;line-height:1.25}.sitios dd{margin:.25rem 0 0;grid-column:2}
-.sitios code{overflow-wrap:anywhere}
+/* Al elegir carpeta cambia la sección entera: color, palabra gigante y lo que hay dentro. */
+.donde{--fondo:#2459c4;position:relative;overflow:hidden;background:var(--fondo);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);min-height:min(100svh,58rem);align-content:start;align-items:start}
+.donde[data-c="2"]{--fondo:#a84807}.donde[data-c="3"]{--fondo:#0b6e54}.donde[data-c="4"]{--fondo:#8c3394}
+section.donde:not(.portada){padding-top:1rem;padding-bottom:3rem}
+.donde :focus-visible{outline-color:#fff}
+.barrido{position:absolute;top:0;bottom:0;left:-15%;width:130%;pointer-events:none}
+.donde canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s;pointer-events:none}.donde[data-listo] canvas{opacity:1}
+.fantasma{grid-column:1/-1;position:relative;justify-self:start;width:max-content;max-width:none;margin:0 0 clamp(.8rem,2vw,2rem);font-size:min(18rem,calc(128vw / var(--l,6)));line-height:1.12;letter-spacing:-.06em;white-space:nowrap;color:#fff;opacity:.2;pointer-events:none}
+.carpeta-svg{display:none;width:min(100%,30rem);height:auto;justify-self:center;align-self:center}
+.portada[data-sin3d]~.donde .carpeta-svg{display:block}@media(scripting:none){.carpeta-svg{display:block}}
+.viaje{position:fixed;left:0;top:0;width:100%;height:100vh;z-index:2;pointer-events:none}
+.cuenta-carpeta{position:relative}.cuenta-carpeta .grande{font-size:1.25rem;margin-top:1.2rem;max-width:40ch}
+.sitios{margin:2.4rem 0 0}.sitios div+div{margin-top:1.2rem}
+.sitios dt{font-size:1.7rem;line-height:1.25;font-weight:700}.sitios dd{margin:.35rem 0 0;max-width:44ch}
+.sitios.una{display:grid}.sitios.una div{grid-area:1/1;margin:0;opacity:0;visibility:hidden;translate:0 1rem;transition:opacity .35s,translate .35s,visibility .35s}.sitios.una div.ya{opacity:1;visibility:visible;translate:0 0}
+.elige{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:2rem}
+.elige button{border:2px solid #fff;background:none;border-radius:999px;padding:.55rem 1.15rem;min-height:2.75rem}
+.elige button:hover{background:#ffffff26}.elige button[aria-pressed=true]{background:#fff;color:var(--fondo)}
+
 .nunca{background:var(--tinta);color:#fff}
 .nunca a:hover{color:var(--cielo)}.nunca :focus-visible{outline-color:var(--cielo)}
 .nunca .grande{margin-top:1rem;font-size:1.3rem;color:var(--cielo)}
@@ -123,13 +139,18 @@ td span::before{content:'';height:1.5rem;min-width:3px;width:calc((100% - 5rem)*
 .dudas details{border-bottom:1px solid #b9d5da}.dudas summary{cursor:pointer;font-size:1.35rem;padding:1.1rem 0}.dudas details p{padding-bottom:1.3rem}
 footer{background:var(--cielo);padding:2.4rem var(--lado);display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem 3rem}
 footer nav{display:flex;flex-wrap:wrap;gap:0 1.4rem}
-@media(max-width:1000px){.hojas{grid-template-columns:repeat(2,minmax(0,1fr))}.par{grid-template-columns:minmax(0,1fr)}.pasos{grid-template-columns:minmax(0,1fr)}.nunca ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1000px){.hojas{grid-template-columns:repeat(2,minmax(0,1fr))}.pasos{grid-template-columns:minmax(0,1fr)}.nunca ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){
+  .donde{grid-template-columns:minmax(0,1fr);min-height:0}section.donde:not(.portada){padding-bottom:22rem}.donde canvas{top:auto;height:24rem}.fantasma{margin-bottom:1rem}
   .mesa{height:auto;padding-block:2.2rem;perspective:none}.mesa::after{inset:86% 0 0}.camara{width:100%}.camara,.cerca .camara{transform:none}.mesa .peana,.mesa .reflejo,.mesa .kibi-mesa{display:none}
   .cab nav a:not(:last-child){display:none}
   .hojas{gap:.6rem}.hoja{padding:.8rem .8rem .8rem .9rem}.hoja b{font-size:.95rem}.hoja span{font-size:.95rem}
   .nunca ul{grid-template-columns:minmax(0,1fr)}
   .kibi{bottom:-.4rem;width:6.6rem}
+  .sitio{position:relative!important;right:auto;top:auto;width:100%;height:15.5rem;margin-top:-.6rem}
+  @media(scripting:none){.sitio{display:none}}[data-sin3d] .sitio{display:none}
+  .portada[data-sin3d]~section.donde:not(.portada){padding-bottom:3rem}.carpeta-svg{margin-top:2rem}
+  @media(scripting:none){section.donde:not(.portada){padding-bottom:3rem}}
   .app img{border-radius:10px}
   tbody th{display:block;width:auto;border:0;padding-bottom:0}td{display:block;width:auto;padding:.35rem 0;border:0}tbody tr{display:block;border-bottom:1px solid #8fb9c1;padding:.5rem 0}
   thead{position:absolute;clip-path:inset(50%)}td::before{content:attr(data-t);display:block;color:var(--medio)}
