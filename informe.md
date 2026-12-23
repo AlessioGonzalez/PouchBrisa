@@ -2,7 +2,7 @@
 
 **Alessio Gonzalez** · 13 de diciembre de 2026 · Informe 1.0 · PouchBrisa 0.3.0 beta · MIT
 
-![Figura 1. Resumen de PouchBrisa tras analizar una carpeta personal ficticia de 19 archivos.](PouchBrisa.png)
+![Figura 1. Resumen de PouchBrisa tras analizar una carpeta personal ficticia de 19 archivos.](docs/PouchBrisa.png)
 
 ## Resumen
 
@@ -189,7 +189,7 @@ Código y documentación bajo licencia MIT. La presentación web adapta los esti
 
 ## Material suplementario
 
-[Rendimiento](datos/rendimiento.csv) · [Resumen en oscuro](PouchBrisa-oscuro.png) · [Archivos en claro](PouchBrisa-archivos.png) · [Archivos en oscuro](PouchBrisa-archivos-oscuro.png) · [Instalación](instalacion.md)
+[Rendimiento](datos/rendimiento.csv) · [Resumen en oscuro](docs/PouchBrisa-oscuro.png) · [Archivos en claro](docs/PouchBrisa-archivos.png) · [Archivos en oscuro](docs/PouchBrisa-archivos-oscuro.png) · [Instalación](docs/instalacion.md)
 
 ## Registro de cambios
 

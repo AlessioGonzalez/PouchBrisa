@@ -6,7 +6,7 @@ Utilidad para macOS que encuentra cachés, registros, informes de errores e inst
 
 ![Resumen de PouchBrisa con el espacio estimado y las cuatro categorías](docs/PouchBrisa.png)
 
-**[Leer el informe completo](docs/informe.md)** · [Página web con vídeo](https://AlessioGonzalez.github.io/pouchbrisa/) · [Vídeo en MP4](docs/PouchBrisa-video.mp4) · [Descargar la app](https://github.com/AlessioGonzalez/pouchbrisa/releases/latest/download/PouchBrisa-Mac.zip) · [Informe en HTML](docs/informe.html) · [Instalación detallada](docs/instalacion.md) · [Datos de rendimiento](docs/datos/)
+**[Leer el informe completo](docs/informe.md)** · [Página web con vídeo](https://alessiogonzalez.github.io/PouchBrisa/) · [Vídeo en MP4](docs/PouchBrisa-video.mp4) · [Descargar la app](https://github.com/AlessioGonzalez/PouchBrisa/releases/latest/download/PouchBrisa-Mac.zip) · [Informe en HTML](docs/informe.html) · [Instalación detallada](docs/instalacion.md) · [Datos de rendimiento](docs/datos/)
 
 > **Beta 0.3.0** · macOS 14 o posterior · Apple Silicon e Intel. El espacio que muestra es una **estimación**: se libera cuando vacías la Papelera desde Finder. Hasta entonces puedes recuperar cualquier archivo desde la Papelera.
 
@@ -25,7 +25,7 @@ Utilidad para macOS que encuentra cachés, registros, informes de errores e inst
 
 ## Empezar en 3 pasos
 
-1. **Consigue la app.** Si tienes el ZIP de la app (`PouchBrisa-Mac.zip` de la [última versión](https://github.com/AlessioGonzalez/pouchbrisa/releases/latest) o `PouchBrisa-Mac.zip` del artefacto de GitHub Actions), descomprímelo. Si descargaste el código con **Code → Download ZIP**, descomprímelo, abre Terminal, escribe `cd ` con un espacio, arrastra la carpeta que contiene `build.sh` y pulsa Intro. Ejecuta `bash build.sh`. Encontrarás la app en `build/PouchBrisa.app`. [Requisitos y solución de errores](docs/instalacion.md).
+1. **Consigue la app.** Si tienes el ZIP de la app (`PouchBrisa-Mac.zip` de la [última versión](https://github.com/AlessioGonzalez/PouchBrisa/releases/latest) o `PouchBrisa-Mac.zip` del artefacto de GitHub Actions), descomprímelo. Si descargaste el código con **Code → Download ZIP**, descomprímelo, abre Terminal, escribe `cd ` con un espacio, arrastra la carpeta que contiene `build.sh` y pulsa Intro. Ejecuta `bash build.sh`. Encontrarás la app en `build/PouchBrisa.app`. [Requisitos y solución de errores](docs/instalacion.md).
 2. **Analiza.** Mueve `PouchBrisa.app` a Aplicaciones, ábrela y pulsa **Analizar** (⌘R). En **Ajustes** (⌘,) eliges categorías y antigüedad: 7, 14, 30, 60 o 90 días desde la última modificación. El valor inicial es 30. En la pestaña **Apariencia** cambias el tema (automático, claro u oscuro), el fondo (paisaje, degradado o liso), el color del brillo y la densidad de la lista.
 3. **Revisa y confirma.** En **Archivos** busca, ordena y marca lo que reconozcas. Cierra las apps afectadas, pulsa **A la Papelera…** y comprueba el recuento y el tamaño del aviso. Si la búsqueda oculta parte de lo marcado, el botón se bloquea hasta que pulses **Ver toda la selección**.
 
