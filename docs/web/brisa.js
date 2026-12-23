@@ -1,21 +1,14 @@
 /* La portada repite el recorrido de la app: marcar, confirmar con el recuento exacto y mover a la Papelera. */
 (() => {
   const $ = id => document.getElementById(id);
-  const CAT = {c: ['Caché', '--c1'], r: ['Registro', '--c2'], d: ['Diagnóstico', '--c3'], i: ['Instalador', '--c4']};
-  const ARCHIVOS = [
-    ['miniaturas.cache', 'c', 86.4, 71], ['Editor-2.1.dmg', 'i', 212.0, 140], ['sincroniza.log', 'r', 4.2, 45], ['mapa sin conexión.data', 'c', 154.8, 38],
-    ['Visor_2026-10-02.crash', 'd', 0.3, 82], ['fuentes-web.cache', 'c', 31.7, 60], ['instala-impresora.pkg', 'i', 48.5, 210], ['arranque.log.gz', 'r', 1.1, 95],
-  ];
+  const PESOS = [86.4, 212.0, 4.2, 154.8, 0.3, 31.7, 48.5, 1.1]; // en MB, en el mismo orden que las hojas del HTML
   const quieto = matchMedia('(prefers-reduced-motion:reduce)');
   const lista = $('hojas'), dice = $('dice'), mover = $('mover'), cancela = $('cancela'), vuelve = $('vuelve');
   let dentro = [], confirma = false, ocupado = false;
   const mb = n => n.toLocaleString('es-ES', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' MB';
   const cuantos = n => n + (n === 1 ? ' archivo' : ' archivos');
-  const hojas = ARCHIVOS.map(([nombre, c, peso, dias]) => {
-    const li = document.createElement('li'), b = document.createElement('button');
-    b.type = 'button'; b.className = 'hoja'; b.setAttribute('aria-pressed', 'false'); b.style.setProperty('--c', `var(${CAT[c][1]})`);
-    b.innerHTML = `<b>${nombre.replace('.', '<wbr>.')}</b><span><i></i>${CAT[c][0]}</span><span>${mb(peso)}, hace ${dias} días</span>`;
-    li.append(b); lista.append(li);
+  const hojas = PESOS.map((peso, i) => {
+    const li = lista.children[i], b = li.firstElementChild;
     const h = {li, b, peso};
     b.onclick = () => { if (ocupado) return; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); confirma = false; estado(); };
     return h;
@@ -51,13 +44,19 @@
   mover.onclick = async () => {
     if (!confirma) { confirma = true; estado(); return; }
     const m = marcadas(); confirma = false; ocupado = true; mover.disabled = true; cancela.hidden = true; dice.textContent = 'Moviendo ' + cuantos(m.length) + '…';
+    $('kibi').classList.toggle('sopla', !quieto.matches);
     await Promise.all(m.map(async (h, k) => { await vuela(h, k); h.li.style.visibility = 'hidden'; dentro.push(h); $('cuenta').textContent = dentro.length; }));
     if (dentro.length === hojas.length) lista.style.visibility = 'hidden';
+    $('kibi').classList.remove('sopla');
     ocupado = false; estado(); vuelve.focus({preventScroll: true});
   };
   cancela.onclick = () => { confirma = false; estado(); mover.focus(); };
   vuelve.onclick = () => { dentro.forEach(h => { h.li.style.visibility = ''; h.b.setAttribute('aria-pressed', 'false'); }); lista.style.visibility = ''; dentro = []; estado(); hojas[0].b.focus({preventScroll: true}); };
   estado();
+
+  // Una ráfaga al llegar a «Lo que no toca»: las hojas se mecen y siguen clavadas.
+  const nunca = $('nunca');
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { nunca.classList.add('viento'); o.disconnect(); } }, {threshold: .35}).observe(nunca);
 
   const v = {vista: 'resumen', tema: 'claro'};
   const ALT = {resumen: 'Resumen de PouchBrisa con el espacio estimado y las cuatro categorías', archivos: 'Lista de archivos de PouchBrisa con cuatro archivos marcados'};
@@ -66,6 +65,20 @@
     v[g.dataset.k] = b.dataset.v;
     g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
     $('captura').src = `PouchBrisa${v.vista === 'archivos' ? '-archivos' : ''}${v.tema === 'oscuro' ? '-oscuro' : ''}.webp`;
+    $('reflejo').src = $('captura').src;
+    $('mesa').classList.toggle('noche', v.tema === 'oscuro'); $('mesa').classList.toggle('cerca', v.vista === 'archivos');
+    $('captura-movil').srcset = `web/movil-${v.vista}-${v.tema}.webp`;
     $('captura').alt = `${ALT[v.vista]}, en modo ${v.tema}, con datos ficticios`;
   }; });
 })();
+
+/* El vídeo enseña su carátula limpia con un botón. Los controles del navegador salen al reproducir. */
+for (const v of document.querySelectorAll('video[controls]')) {
+  const m = document.createElement('div'), b = document.createElement('button');
+  m.className = 'marco'; b.type = 'button'; b.className = 'ver'; b.setAttribute('aria-label', 'Reproducir el vídeo');
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4l14 8-14 8z"/></svg>';
+  v.replaceWith(m); m.append(v, b); v.controls = false;
+  const abre = () => { v.controls = true; b.remove(); };
+  b.onclick = () => { abre(); v.focus(); v.play().catch(() => {}); };
+  v.addEventListener('play', abre, {once: true});
+}

@@ -30,12 +30,34 @@
 
 <main id="contenido">
 <section class="portada">
-  <h1>Limpia tu Mac.<br>Solo lo que tú marques.</h1>
+  <h1>Limpia tu Mac. <br>Solo lo que tú marques.</h1>
   <div class="entrada">
     <p>PouchBrisa encuentra cachés, registros e instaladores antiguos. Tú eliges cuáles van a la Papelera. Nunca la vacía.</p>
     <a class="boton" href="https://github.com/AlessioGonzalez/PouchBrisa/releases/latest/download/PouchBrisa-Mac.zip">Descargar para Mac</a>
+    <svg class="kibi" id="kibi" viewBox="-2 2 100 78" aria-hidden="true">
+      <g class="soplo" transform="rotate(-24 34 52)" fill="none" stroke="#0C3840" stroke-width="1.5" stroke-linecap="round"><path pathLength="1" d="M31 52C8 56-14 44-34 54s-34 20-52 14"/><path pathLength="1" d="M32 55C12 64-8 58-26 68s-30 16-46 12"/><path pathLength="1" d="M30 49C10 46-6 36-28 42s-26 12-40 8"/></g>
+      <g class="cola"><path d="M66 57c9-6 12 4 24-3l1.5 9.5c-10 6-15-1-25.5 5z" fill="#0C6E78" stroke="#0C3840" stroke-width="2" stroke-linejoin="round"/></g>
+      <g stroke="#8E4A24" stroke-width="2"><circle cx="19" cy="19" r="10" fill="#EBA45E"/><circle cx="61" cy="19" r="10" fill="#EBA45E"/><path d="M40 12C60 12 72 28 72 46S60 75 40 75 8 64 8 46 20 12 40 12z" fill="#EBA45E"/></g>
+      <circle cx="19" cy="19" r="4.8" fill="#F3A99C"/><circle cx="61" cy="19" r="4.8" fill="#F3A99C"/>
+      <path d="M40 32c14 0 23 8 23 20S53 73.5 40 73.5 17 64 17 52s9-20 23-20z" fill="#FCE8CC"/>
+      <g class="mofletes" fill="#F3A99C"><ellipse cx="20" cy="49" rx="5.5" ry="3.6"/><ellipse cx="60" cy="49" rx="5.5" ry="3.6"/></g>
+      <path d="M23.5 39q5-6 10 0M46.5 39q5-6 10 0" fill="none" stroke="#2B1A10" stroke-width="2.8" stroke-linecap="round"/>
+      <ellipse cx="40" cy="43.5" rx="3.3" ry="2.3" fill="#8E4A35"/>
+      <path class="risa" d="M35.5 47.5q4.5 4 4.5 0q0 4 4.5 0" stroke="#8E4A35" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <ellipse class="boca" cx="40" cy="50.5" rx="3" ry="3.4" fill="#5c1f16"/>
+      <path d="M9 56c18 9 44 9 62 0l.5 9c-19 9.5-44 9.5-63 0z" fill="#0C6E78" stroke="#0C3840" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
   </div>
-  <ul class="hojas" id="hojas" aria-label="Archivos de ejemplo"></ul>
+  <ul class="hojas" id="hojas" aria-label="Archivos de ejemplo">
+    <li><button type="button" class="hoja" aria-pressed="false" style="--c: var(--c1);"><b>miniaturas<wbr>.cache</b><span><i></i>Caché</span><span>86,4 MB, hace 71 días</span></button></li>
+    <li><button type="button" class="hoja" aria-pressed="false" style="--c: var(--c4);"><b>Editor-2<wbr>.1.dmg</b><span><i></i>Instalador</span><span>212,0 MB, hace 140 días</span></button></li>
+    <li><button type="button" class="hoja" aria-pressed="false" style="--c: var(--c2);"><b>sincroniza<wbr>.log</b><span><i></i>Registro</span><span>4,2 MB, hace 45 días</span></button></li>
+    <li><button type="button" class="hoja" aria-pressed="false" style="--c: var(--c1);"><b>mapa sin conexión<wbr>.data</b><span><i></i>Caché</span><span>154,8 MB, hace 38 días</span></button></li>
+    <li><button type="button" class="hoja" aria-pressed="false" style="--c: var(--c3);"><b>Visor_2026-10-02<wbr>.crash</b><span><i></i>Diagnóstico</span><span>0,3 MB, hace 82 días</span></button></li>
+    <li><button type="button" class="hoja" aria-pressed="false" style="--c: var(--c1);"><b>fuentes-web<wbr>.cache</b><span><i></i>Caché</span><span>31,7 MB, hace 60 días</span></button></li>
+    <li><button type="button" class="hoja" aria-pressed="false" style="--c: var(--c4);"><b>instala-impresora<wbr>.pkg</b><span><i></i>Instalador</span><span>48,5 MB, hace 210 días</span></button></li>
+    <li><button type="button" class="hoja" aria-pressed="false" style="--c: var(--c2);"><b>arranque<wbr>.log.gz</b><span><i></i>Registro</span><span>1,1 MB, hace 95 días</span></button></li>
+  </ul>
   <div class="mando">
     <div class="papelera" id="papelera" aria-hidden="true"><svg viewBox="0 0 64 68"><path fill="#0C3840" d="M8 16h48l-5 46a6 6 0 01-6 5H19a6 6 0 01-6-5zM4 8h18l3-5h14l3 5h18v5H4z"/></svg><b id="cuenta"></b></div>
     <p id="dice" role="status"></p>
@@ -54,7 +76,14 @@
       <div class="grupo" data-k="tema" role="group" aria-label="Tema"><button type="button" data-v="claro" aria-pressed="true">Claro</button><button type="button" data-v="oscuro" aria-pressed="false">Oscuro</button></div>
     </div>
   </div>
-  <img id="captura" src="PouchBrisa.webp" width="1600" height="1088" loading="lazy" alt="Resumen de PouchBrisa con el espacio estimado y las cuatro categorías, en modo claro, con datos ficticios">
+<div class="mesa" id="mesa">
+    <div class="camara">
+      <div class="mac"><picture><source id="captura-movil" media="(max-width:700px)" srcset="web/movil-resumen-claro.webp" width="720" height="720"><img id="captura" src="PouchBrisa.webp" width="1600" height="1088" loading="lazy" alt="Resumen de PouchBrisa con el espacio estimado y las cuatro categorías, en modo claro, con datos ficticios"></picture></div>
+      <div class="peana" aria-hidden="true"></div>
+      <img class="reflejo" id="reflejo" src="PouchBrisa.webp" width="1600" height="1088" loading="lazy" alt="" aria-hidden="true">
+      <img class="kibi-mesa" src="web/logo.svg" width="64" height="64" loading="lazy" alt="" aria-hidden="true">
+    </div>
+  </div>
 </section>
 
 <section class="par" id="donde">
@@ -69,6 +98,7 @@
 
 <section class="nunca" id="nunca">
   <h2>Lo que no toca</h2>
+  <p class="grande">Aunque sople, esto se queda en su sitio.</p>
   <ul>
     <li><h3>Tu Papelera</h3><p>Lo que mueves se queda ahí hasta que tú la vacíes en Finder. Hasta entonces no se libera espacio.</p></li>
     <li><h3>Lo que no ves</h3><p>Si una búsqueda oculta algo que habías marcado, el botón se bloquea hasta que revises toda la selección.</p></li>
@@ -80,6 +110,8 @@
 </section>
 
 <section class="vid">
+  <h2>Mírala en acción</h2>
+  <p class="grande">Un minuto y medio, desde el análisis hasta la Papelera.</p>
   <video controls preload="none" playsinline width="1920" height="1080" poster="PouchBrisa-poster.jpg" aria-label="Vídeo de PouchBrisa"><source src="PouchBrisa-video.mp4" type="video/mp4">Tu navegador no reproduce vídeo. <a href="PouchBrisa-video.mp4">Descarga el vídeo</a>.</video>
   <p><a href="PouchBrisa-reel.mp4">Ver la versión vertical</a></p>
 </section>
@@ -119,7 +151,7 @@
 
 <footer>
   <p>PouchBrisa tiene licencia MIT. Proyecto independiente de Apple.</p>
-  <nav aria-label="Pie"><a href="informe.html">Informe técnico</a><a href="https://alessiogonzalez.github.io/PouchKit/">PouchKit</a><a href="https://alessiogonzalez.github.io/pouchvoice/">PouchVoice</a><a href="https://alessiogonzalez.github.io/Portfolio/">Alessio Gonzalez</a></nav>
+  <nav aria-label="Pie"><a href="informe.html">Informe técnico</a><a href="https://alessiogonzalez.github.io/PouchKit/">PouchKit</a><a href="https://alessiogonzalez.github.io/pouchvoice/">PouchVoice</a><a href="https://alessiogonzalez.github.io/obsidian-portable-cerebro/">Obsidian portable</a><a href="https://alessiogonzalez.github.io/Portfolio/">Alessio Gonzalez</a></nav>
 </footer>
 <script src="web/brisa.js" defer></script>
 </body>
