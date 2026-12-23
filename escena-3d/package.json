@@ -1,0 +1,14 @@
+{
+  "name": "escena-3d",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/brisa.js --bundle --minify --format=esm --target=es2022 --legal-comments=inline --outfile=../docs/web/escena.js && esbuild src/familia-escena.js --bundle --minify --format=esm --target=es2022 --legal-comments=inline --outfile=../docs/web/familia-escena.js && esbuild src/familia.js --minify --format=esm --target=es2022 --legal-comments=inline --outfile=../docs/web/familia.js"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

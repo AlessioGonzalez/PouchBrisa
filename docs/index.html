@@ -20,6 +20,7 @@
 <link rel="preload" href="web/Outfit-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="web/brisa.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"PouchBrisa","applicationCategory":"UtilitiesApplication","operatingSystem":"macOS 14","softwareVersion":"0.3.1","description":"Limpieza de cachés y archivos antiguos para Mac: revisas y marcas antes de mandar nada a la Papelera.","license":"https://opensource.org/license/mit","url":"https://alessiogonzalez.github.io/PouchBrisa/","downloadUrl":"https://github.com/AlessioGonzalez/PouchBrisa/releases/latest/download/PouchBrisa-Mac.zip","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"author":{"@type":"Person","name":"Alessio Gonzalez"}}</script>
+<link rel="stylesheet" href="web/familia.css">
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -29,8 +30,9 @@
 </header>
 
 <main id="contenido">
-<section class="portada">
-  <h1>Limpia tu Mac. <br>Solo lo que tú marques.</h1>
+<section class="portada" data-3d>
+  <canvas class="aire" id="aire" aria-hidden="true"></canvas>
+  <h1>Limpia tu Mac. <br>Solo lo que <br>tú marques.</h1>
   <div class="entrada">
     <p>PouchBrisa encuentra cachés, registros e instaladores antiguos. Tú eliges cuáles van a la Papelera. Nunca la vacía.</p>
     <a class="boton" href="https://github.com/AlessioGonzalez/PouchBrisa/releases/latest/download/PouchBrisa-Mac.zip">Descargar para Mac</a>
@@ -48,6 +50,7 @@
       <path d="M9 56c18 9 44 9 62 0l.5 9c-19 9.5-44 9.5-63 0z" fill="#0C6E78" stroke="#0C3840" stroke-width="2" stroke-linejoin="round"/>
     </svg>
   </div>
+  <div class="sitio" id="sitio" aria-hidden="true"></div>
   <ul class="hojas" id="hojas" aria-label="Archivos de ejemplo">
     <li><button type="button" class="hoja" aria-pressed="false" style="--c: var(--c1);"><b>miniaturas<wbr>.cache</b><span><i></i>Caché</span><span>86,4 MB, hace 71 días</span></button></li>
     <li><button type="button" class="hoja" aria-pressed="false" style="--c: var(--c4);"><b>Editor-2<wbr>.1.dmg</b><span><i></i>Instalador</span><span>212,0 MB, hace 140 días</span></button></li>
@@ -68,6 +71,30 @@
   <p class="pie-demo">Prueba en el navegador con archivos inventados. No lee ni mueve nada de tu equipo.</p>
 </section>
 
+<section class="donde" id="donde" data-3d data-c="1">
+  <p class="fantasma" id="fantasma" aria-hidden="true">Cachés</p>
+  <canvas id="carpeta" aria-hidden="true"></canvas>
+  <div class="cuenta-carpeta">
+    <h2>Mira en cuatro carpetas</h2>
+    <p class="grande">Propone lo que lleva más de 30 días sin cambios. Puedes ajustarlo a 7, 14, 60 o 90.</p>
+    <dl class="sitios" id="sitios" aria-live="polite">
+    <div><dt>Cachés de apps</dt><dd><code>~/Library/Caches</code>. Deja fuera bases de datos, preferencias, bloqueos y llaveros.</dd></div>
+    <div><dt>Registros</dt><dd><code>~/Library/Logs</code>. Archivos .log y .log.gz.</dd></div>
+    <div><dt>Diagnósticos</dt><dd><code>~/Library/Logs/<wbr>DiagnosticReports</code>. Informes de cierres y bloqueos de apps.</dd></div>
+    <div><dt>Instaladores</dt><dd><code>~/Downloads</code>. Solo .dmg y .pkg. Viene desactivada, y macOS te pide permiso al activarla.</dd></div>
+    </dl>
+    <div class="elige" id="elige" role="group" aria-label="Carpeta" hidden><button type="button" aria-pressed="true">Cachés</button><button type="button" aria-pressed="false">Registros</button><button type="button" aria-pressed="false">Diagnósticos</button><button type="button" aria-pressed="false">Instaladores</button></div>
+  </div>
+  <svg class="carpeta-svg" viewBox="0 0 320 260" aria-hidden="true">
+    <path fill="#fff" fill-opacity=".28" d="M30 72q0-12 12-12h70l20 18h146q12 0 12 12v140H30z"/>
+    <g fill="#fffaf1"><rect x="66" y="22" width="112" height="150" rx="5" transform="rotate(-7 122 97)"/><rect x="142" y="42" width="112" height="150" rx="5" transform="rotate(6 198 117)"/></g>
+    <g stroke="#0C3840" stroke-opacity=".22" stroke-width="7" stroke-linecap="round"><path d="M80 52l66-8M84 74l74-9M164 68l68 7M162 90l52 5"/></g>
+    <path style="fill:var(--fondo)" d="M24 122q-1-12 11-12h250q12 0 11 12l-10 108q-1 11-12 11H46q-11 0-12-11z"/>
+    <path fill="#fff" fill-opacity=".34" stroke="#fff" stroke-width="3" d="M24 122q-1-12 11-12h250q12 0 11 12l-10 108q-1 11-12 11H46q-11 0-12-11z"/>
+    <rect x="62" y="150" width="112" height="40" rx="6" fill="#fffaf1"/><path stroke="#0C3840" stroke-opacity=".45" stroke-width="6" stroke-linecap="round" d="M78 165h66M78 177h42"/>
+  </svg>
+</section>
+
 <section class="app">
   <div class="fila">
     <div><h2>Así es la app</h2><p>Capturas reales con datos ficticios.</p></div>
@@ -84,16 +111,6 @@
       <img class="kibi-mesa" src="web/logo.svg" width="64" height="64" loading="lazy" alt="" aria-hidden="true">
     </div>
   </div>
-</section>
-
-<section class="par" id="donde">
-  <div><h2>Mira en cuatro carpetas</h2><p class="grande">Propone lo que lleva más de 30 días sin cambios. Puedes ajustarlo a 7, 14, 60 o 90.</p></div>
-  <dl class="sitios">
-    <div style="--c:var(--c1)"><i></i><dt>Cachés de apps</dt><dd><code>~/Library/Caches</code>. Deja fuera bases de datos, preferencias, bloqueos y llaveros.</dd></div>
-    <div style="--c:var(--c2)"><i></i><dt>Registros</dt><dd><code>~/Library/Logs</code>. Archivos .log y .log.gz.</dd></div>
-    <div style="--c:var(--c3)"><i></i><dt>Diagnósticos</dt><dd><code>~/Library/Logs/DiagnosticReports</code>. Informes de cierres y bloqueos de apps.</dd></div>
-    <div style="--c:var(--c4)"><i></i><dt>Instaladores</dt><dd><code>~/Downloads</code>. Solo .dmg y .pkg. Viene desactivada, y macOS te pide permiso al activarla.</dd></div>
-  </dl>
 </section>
 
 <section class="nunca" id="nunca">
@@ -147,6 +164,18 @@
   <details><summary>¿Cómo la desinstalo?</summary><p>Muévela a la Papelera. No instala nada más. El historial está en sus preferencias y puedes borrarlo antes desde la app.</p></details>
   <details><summary>¿Qué falta por validar?</summary><p>VoiceOver, el teclado y la Papelera real en sesión gráfica. Lo cuenta el <a href="informe.html">informe técnico</a>.</p></details>
 </section>
+<section class="familia" data-actual="brisa" aria-labelledby="familia-titulo">
+<h2 class="familia-titulo" id="familia-titulo"><span>Cuatro cartas,</span> <span>una casa</span></h2>
+<ul class="familia-mano">
+<li><a class="familia-carta" data-web="cerebro" href="https://alessiogonzalez.github.io/obsidian-portable-cerebro/"><span class="familia-naipe"><svg viewBox="0 0 400 560" aria-hidden="true" focusable="false"><path d="M58 22h284a36 36 0 0 0 36 36v444a36 36 0 0 0-36 36H58a36 36 0 0 0-36-36V58a36 36 0 0 0 36-36z" stroke-width="1.6"/><path d="M172 232h56a10 10 0 0 1 10 10v104a18 18 0 0 1-18 18h-40a18 18 0 0 1-18-18V242a10 10 0 0 1 10-10z" stroke-width="4"/><path d="M177 232v-40a5 5 0 0 1 5-5h36a5 5 0 0 1 5 5v40" stroke-width="3.4"/><path d="M187 200h9v13h-9zM204 200h9v13h-9z" stroke-width="2"/><path d="M172 248h56M174 344h52" stroke-width="1.2"/><path d="M186 298a14 14 0 1 0 28 0a14 14 0 1 0 -28 0z" stroke-width="2"/><path d="M196 298a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z" stroke-width="4"/><path d="M64.9 338.3A148 52 -24.064227395494573 1 0 335.1 217.7A148 52 -24.064227395494573 1 0 64.9 338.3" stroke-width="1.8"/><path d="M77.9 190.8A150 46 35.523383298111035 1 0 322.1 365.2A150 46 35.523383298111035 1 0 77.9 190.8" stroke-width="1.4"/><path d="M82.6 266.2A118 40 5.729577951308232 1 0 317.4 289.8A118 40 5.729577951308232 1 0 82.6 266.2" stroke-width="1"/><path d="M328 222a8 8 0 1 0 16 0a8 8 0 1 0 -16 0z" stroke-width="3"/><path d="M67 214a5 5 0 1 0 10 0a5 5 0 1 0 -10 0z" stroke-width="3"/><path d="M314 372a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z" stroke-width="3"/><path d="M83 352a9 9 0 1 0 18 0a9 9 0 1 0 -18 0z" stroke-width="2.4"/><path d="M96 132q1.68 12.32 14 14q-12.32 1.68 -14 14q-1.68 -12.32 -14 -14q12.32 -1.68 14 -14zM312 131q1.08 7.92 9 9q-7.92 1.08 -9 9q-1.08 -7.92 -9 -9q7.92 -1.08 9 -9zM130 422q0.96 7.04 8 8q-7.04 0.96 -8 8q-0.96 -7.04 -8 -8q7.04 -0.96 8 -8zM282 407q1.56 11.44 13 13q-11.44 1.56 -13 13q-1.56 -11.44 -13 -13q11.44 -1.56 13 -13zM56 290q0.72 5.28 6 6q-5.28 0.72 -6 6q-0.72 -5.28 -6 -6q5.28 -0.72 6 -6z" stroke-width="1.8"/><path d="M96 146L150 128L232 140L312 140M130 430L204 452L282 420" stroke-width="0.9"/><text transform="translate(55 56) rotate(90)">Cerebro</text><text transform="translate(345 504) rotate(-90)">Cerebro</text></svg></span><span class="familia-nombre">Obsidian portable</span> <span class="familia-frase">Tu Obsidian en un USB, con las notas como universo 3D.</span></a></li>
+<li><a class="familia-carta" data-web="kit" href="https://alessiogonzalez.github.io/PouchKit/"><span class="familia-naipe"><svg viewBox="0 0 400 560" aria-hidden="true" focusable="false"><path d="M58 22h284a36 36 0 0 0 36 36v444a36 36 0 0 0-36 36H58a36 36 0 0 0-36-36V58a36 36 0 0 0 36-36z" stroke-width="1.6"/><path d="M88 300a112 46 0 1 0 224 0a112 46 0 1 0 -224 0z" stroke-width="3.4"/><path d="M88 300v34c0 25 50 46 112 46s112-21 112-46v-34" stroke-width="3.4"/><path d="M122 270a78 32 0 1 0 156 0a78 32 0 1 0 -156 0z" stroke-width="3.4"/><path d="M122 270v24c0 18 35 32 78 32s78-14 78-32v-24" stroke-width="2.4"/><path d="M146 266a54 21 0 1 0 108 0a54 21 0 1 0 -108 0z" stroke-width="1.4"/><path d="M96 318v26M112 330v30M132 340v30M156 347v30M244 347v30M268 340v30M288 330v30M304 318v26" stroke-width="1"/><path d="M105.2 247.0L51.8 238.5M109.1 231.0L78.5 220.5M115.8 215.9L68.4 190.0M124.9 202.2L99.6 182.0M136.2 190.2L100.4 149.9M149.5 180.4L132.4 152.8M164.2 172.9L144.0 122.8M179.9 168.1L173.1 136.4M196.3 166.1L194.2 112.1M212.7 166.8L217.0 134.7M228.8 170.4L245.0 118.9M244.1 176.7L258.9 147.9M258.0 185.5L290.6 142.5M270.2 196.5L293.9 174.5M280.4 209.5L325.6 180.0M288.2 224.0L317.9 211.2M293.4 239.7L345.9 227.1" stroke-width="2.2"/><path d="M180 254l40 24M220 254l-40 24" stroke-width="5"/><path d="M88 420h224M118 434h164M150 448h100" stroke-width="1.2"/><text transform="translate(55 56) rotate(90)">Kit</text><text transform="translate(345 504) rotate(-90)">Kit</text></svg></span><span class="familia-nombre">PouchKit</span> <span class="familia-frase">Un clic en el botón rojo sale de toda la app.</span></a></li>
+<li><a class="familia-carta" data-web="brisa" href="https://alessiogonzalez.github.io/PouchBrisa/"><span class="familia-naipe"><svg viewBox="0 0 400 560" aria-hidden="true" focusable="false"><path d="M58 22h284a36 36 0 0 0 36 36v444a36 36 0 0 0-36 36H58a36 36 0 0 0-36-36V58a36 36 0 0 0 36-36z" stroke-width="1.6"/><path d="M70 232h170c34 0 46-22 40-40-7-22-42-24-50-2-4 12 6 22 17 18" stroke-width="4"/><path d="M84 250h178c46 0 70 24 62 52-9 30-52 30-60 4-5-17 10-30 24-23" stroke-width="4"/><path d="M70 268h120c28 0 40 20 32 36-9 17-34 13-34-4" stroke-width="3"/><path d="M92 214h112M104 196h70M96 286h66M110 304h48M76 322h98c24 0 36 14 32 30-6 20-34 20-36 0" stroke-width="1.8"/><path d="M150 392c20-30 60-6 100-28l-8 26 22 10c-42 22-78-6-106 20z" stroke-width="3"/><path d="M164 396c18-14 48 0 74-14M172 408c20-10 44 2 68-6" stroke-width="1.1"/><path d="M122 150q10 6 8 20q-12-8-8-20zM296 356q14 0 20 12q-16 4-20-12zM298 142q4 12-6 20q-6-12 6-20z" stroke-width="2"/><text transform="translate(55 56) rotate(90)">Brisa</text><text transform="translate(345 504) rotate(-90)">Brisa</text></svg></span><span class="familia-nombre">PouchBrisa</span> <span class="familia-frase">Limpia tu Mac, solo lo que tú marques.</span></a></li>
+<li><a class="familia-carta" data-web="voz" href="https://alessiogonzalez.github.io/pouchvoice/"><span class="familia-naipe"><svg viewBox="0 0 400 560" aria-hidden="true" focusable="false"><path d="M58 22h284a36 36 0 0 0 36 36v444a36 36 0 0 0-36 36H58a36 36 0 0 0-36-36V58a36 36 0 0 0 36-36z" stroke-width="1.6"/><path d="M144 280a56 56 0 1 0 112 0a56 56 0 1 0 -112 0z" stroke-width="3.4"/><path d="M154 280a46 46 0 1 0 92 0a46 46 0 1 0 -92 0z" stroke-width="1"/><path d="M186 262v36M200 248v64M214 264v32" stroke-width="6"/><path d="M270.0 280.0L318.0 280.0M269.7 286.1L298.4 288.6M268.9 292.2L316.2 300.5M267.6 298.1L295.4 305.6M265.8 303.9L310.9 320.4M263.4 309.6L289.5 321.8M260.6 315.0L302.2 339.0M257.3 320.2L280.9 336.7M253.6 325.0L290.4 355.8M249.5 329.5L269.9 349.9M245.0 333.6L275.8 370.4M240.2 337.3L256.7 360.9M235.0 340.6L259.0 382.2M229.6 343.4L241.8 369.5M223.9 345.8L240.4 390.9M218.1 347.6L225.6 375.4M212.2 348.9L220.5 396.2M206.1 349.7L208.6 378.4M200.0 350.0L200.0 398.0M193.9 349.7L191.4 378.4M187.8 348.9L179.5 396.2M181.9 347.6L174.4 375.4M176.1 345.8L159.6 390.9M170.4 343.4L158.2 369.5M165.0 340.6L141.0 382.2M159.8 337.3L143.3 360.9M155.0 333.6L124.2 370.4M150.5 329.5L130.1 349.9M146.4 325.0L109.6 355.8M142.7 320.2L119.1 336.7M139.4 315.0L97.8 339.0M136.6 309.6L110.5 321.8M134.2 303.9L89.1 320.4M132.4 298.1L104.6 305.6M131.1 292.2L83.8 300.5M130.3 286.1L101.6 288.6M130.0 280.0L82.0 280.0M130.3 273.9L101.6 271.4M131.1 267.8L83.8 259.5M132.4 261.9L104.6 254.4M134.2 256.1L89.1 239.6M136.6 250.4L110.5 238.2M139.4 245.0L97.8 221.0M142.7 239.8L119.1 223.3M146.4 235.0L109.6 204.2M150.5 230.5L130.1 210.1M155.0 226.4L124.2 189.6M159.8 222.7L143.3 199.1M165.0 219.4L141.0 177.8M170.4 216.6L158.2 190.5M176.1 214.2L159.6 169.1M181.9 212.4L174.4 184.6M187.8 211.1L179.5 163.8M193.9 210.3L191.4 181.6M200.0 210.0L200.0 162.0M206.1 210.3L208.6 181.6M212.2 211.1L220.5 163.8M218.1 212.4L225.6 184.6M223.9 214.2L240.4 169.1M229.6 216.6L241.8 190.5M235.0 219.4L259.0 177.8M240.2 222.7L256.7 199.1M245.0 226.4L275.8 189.6M249.5 230.5L269.9 210.1M253.6 235.0L290.4 204.2M257.3 239.8L280.9 223.3M260.6 245.0L302.2 221.0M263.4 250.4L289.5 238.2M265.8 256.1L310.9 239.6M267.6 261.9L295.4 254.4M268.9 267.8L316.2 259.5M269.7 273.9L298.4 271.4" stroke-width="1.8"/><path d="M70 280a130 130 0 1 0 260 0a130 130 0 1 0 -260 0z" stroke-width="1.2"/><path d="M60 280a140 140 0 1 0 280 0a140 140 0 1 0 -280 0z" stroke-width="3"/><path d="M60 280c8-40 8-40 16 0s8 40 16 0M308 280c8-40 8-40 16 0s8 40 16 0" stroke-width="2.4"/><path d="M110 440q22-18 45 0t45 0t45 0t45 0" stroke-width="2"/><path d="M130 456q17-12 35 0t35 0t35 0t35 0" stroke-width="1"/><text transform="translate(55 56) rotate(90)">Voz</text><text transform="translate(345 504) rotate(-90)">Voz</text></svg></span><span class="familia-nombre">PouchVoice</span> <span class="familia-frase">Estudio de voz local para tu Mac.</span></a></li>
+</ul>
+<p class="familia-aqui" aria-hidden="true">Estás aquí</p>
+<p class="familia-pie" aria-hidden="true" data-base="Pulsa una carta para abrir su web.">Pulsa una carta para abrir su web.</p>
+</section>
+
 </main>
 
 <footer>
@@ -154,5 +183,7 @@
   <nav aria-label="Pie"><a href="informe.html">Informe técnico</a><a href="https://alessiogonzalez.github.io/PouchKit/">PouchKit</a><a href="https://alessiogonzalez.github.io/pouchvoice/">PouchVoice</a><a href="https://alessiogonzalez.github.io/obsidian-portable-cerebro/">Obsidian portable</a><a href="https://alessiogonzalez.github.io/Portfolio/">Alessio Gonzalez</a></nav>
 </footer>
 <script src="web/brisa.js" defer></script>
+<script type="module" src="web/escena.js"></script>
+<script type="module" src="web/familia.js"></script>
 </body>
 </html>

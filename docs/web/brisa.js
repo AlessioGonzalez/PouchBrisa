@@ -30,7 +30,7 @@
   }
   async function vuela(h, k) {
     if (quieto.matches || !h.b.animate) return;
-    const a = h.b.getBoundingClientRect(), p = $('papelera').getBoundingClientRect();
+    const a = h.b.getBoundingClientRect(), p = window.papelera3d?.() || $('papelera').getBoundingClientRect();
     const x = p.left + p.width / 2 - a.left - a.width / 2, y = p.top + p.height / 2 - a.top - a.height / 2, giro = k % 2 ? 1 : -1;
     h.b.style.zIndex = 5;
     await h.b.animate([
@@ -44,19 +44,45 @@
   mover.onclick = async () => {
     if (!confirma) { confirma = true; estado(); return; }
     const m = marcadas(); confirma = false; ocupado = true; mover.disabled = true; cancela.hidden = true; dice.textContent = 'Moviendo ' + cuantos(m.length) + '…';
-    $('kibi').classList.toggle('sopla', !quieto.matches);
+    $('kibi').classList.toggle('sopla', !quieto.matches); dispatchEvent(new CustomEvent('sopla', {detail: m.length}));
     await Promise.all(m.map(async (h, k) => { await vuela(h, k); h.li.style.visibility = 'hidden'; dentro.push(h); $('cuenta').textContent = dentro.length; }));
     if (dentro.length === hojas.length) lista.style.visibility = 'hidden';
     $('kibi').classList.remove('sopla');
     ocupado = false; estado(); vuelve.focus({preventScroll: true});
   };
   cancela.onclick = () => { confirma = false; estado(); mover.focus(); };
-  vuelve.onclick = () => { dentro.forEach(h => { h.li.style.visibility = ''; h.b.setAttribute('aria-pressed', 'false'); }); lista.style.visibility = ''; dentro = []; estado(); hojas[0].b.focus({preventScroll: true}); };
+  vuelve.onclick = () => { dispatchEvent(new CustomEvent('sopla', {detail: 0})); dentro.forEach(h => { h.li.style.visibility = ''; h.b.setAttribute('aria-pressed', 'false'); }); lista.style.visibility = ''; dentro = []; estado(); hojas[0].b.focus({preventScroll: true}); };
   estado();
 
   // Una ráfaga al llegar a «Lo que no toca»: las hojas se mecen y siguen clavadas.
   const nunca = $('nunca');
   new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { nunca.classList.add('viento'); o.disconnect(); } }, {threshold: .35}).observe(nunca);
+
+  // Cuatro carpetas: sin JavaScript se leen todas seguidas.
+  const donde = $('donde'), sitios = $('sitios'), bs = [...$('elige').children];
+  // La palabra gigante ocupa todo el ancho, sea corta o larga.
+  const fantasma = $('fantasma');
+  const ajusta = () => { fantasma.style.fontSize = '100px'; const e = getComputedStyle(donde), ancho = donde.clientWidth - parseFloat(e.paddingLeft) - parseFloat(e.paddingRight); fantasma.style.fontSize = Math.min(ancho / fantasma.scrollWidth * 100, innerHeight * .26, 340) + 'px'; };
+  let barrido, turno;
+  const carpeta = i => {
+    const cambia = donde.dataset.c !== String(i + 1);
+    barrido?.remove(); clearTimeout(turno);
+    if (cambia && !quieto.matches) {
+      // El color nuevo entra como una ráfaga desde la izquierda, con el anterior debajo.
+      const antes = getComputedStyle(donde).backgroundColor;
+      donde.dataset.c = i + 1; const nuevo = getComputedStyle(donde).getPropertyValue('--fondo'); donde.style.backgroundColor = antes;
+      const tela = barrido = document.createElement('i'); tela.className = 'barrido'; tela.style.background = nuevo; donde.prepend(tela);
+      tela.animate([{transform: 'translateX(-135%) skewX(-14deg)'}, {transform: 'translateX(0) skewX(-14deg)'}], {duration: 720, delay: 120, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'both'}).onfinish = () => { donde.style.backgroundColor = ''; tela.remove(); };
+      fantasma.animate([{transform: 'none', opacity: .2}, {transform: 'translateX(6%) skewX(-10deg)', opacity: 0, offset: .35}, {transform: 'translateX(-8%) skewX(9deg)', opacity: 0, offset: .4}, {transform: 'none', opacity: .2}], {duration: 900, easing: 'cubic-bezier(.4,0,.2,1)'});
+      turno = setTimeout(() => { fantasma.textContent = bs[i].textContent; ajusta(); }, 330);
+    } else { donde.style.backgroundColor = ''; donde.dataset.c = i + 1; fantasma.textContent = bs[i].textContent; ajusta(); }
+    bs.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); [...sitios.children].forEach((d, k) => d.classList.toggle('ya', k === i)); dispatchEvent(new CustomEvent('carpeta', {detail: i}));
+  };
+  document.fonts.ready.then(ajusta); addEventListener('resize', ajusta);
+  $('elige').hidden = false; sitios.classList.add('una'); bs.forEach((b, i) => { b.onclick = () => carpeta(i); }); carpeta(0);
+
+  // Sin WebGL no hay escena: se quita el hueco que la espera en el móvil.
+  if (!document.createElement('canvas').getContext('webgl2')) document.querySelector('.portada').dataset.sin3d = '';
 
   const v = {vista: 'resumen', tema: 'claro'};
   const ALT = {resumen: 'Resumen de PouchBrisa con el espacio estimado y las cuatro categorías', archivos: 'Lista de archivos de PouchBrisa con cuatro archivos marcados'};

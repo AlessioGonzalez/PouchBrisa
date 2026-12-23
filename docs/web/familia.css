@@ -1,0 +1,33 @@
+/* Sección «familia», aislada: nada sale de .familia y nada de la web anfitriona entra. */
+section.familia,.familia *:not(svg *){all:revert;box-sizing:border-box;margin:0;padding:0}
+section.familia{display:block;position:relative;isolation:isolate;overflow:hidden;width:100%;min-height:100vh;min-height:100svh;background:#000;color:#f4f0e4;color-scheme:dark;padding:clamp(3rem,8vh,6rem) 1.25rem;line-height:1.45;font-size:16px;text-align:left;--familia-titular:inherit;--familia-peso:700}
+.familia .familia-titulo{font-family:var(--familia-titular);font-weight:var(--familia-peso);font-size:clamp(2.4rem,8vw,6.5rem);line-height:.98;letter-spacing:-.02em;color:#f4f0e4;max-width:72rem;margin:0 auto clamp(2rem,6vh,4rem);display:block}
+.familia .familia-titulo span{display:block}
+.familia .familia-titulo span+span{text-align:right}
+.familia .familia-mano{display:grid;grid-template-columns:repeat(4,minmax(0,15rem));justify-content:center;gap:clamp(.75rem,2vw,1.5rem);list-style:none}
+.familia li{display:block;list-style:none}
+.familia li::marker{content:""}
+.familia .familia-carta{display:flex;flex-direction:column;gap:.6rem;color:#f4f0e4;text-decoration:none;border-radius:14px;outline-offset:5px;cursor:pointer}
+.familia .familia-naipe{display:block;aspect-ratio:400/580;border:1px solid #ffffffb8;border-radius:8%/5.5%;background:linear-gradient(150deg,#ffffff1f,#ffffff05 38%,#0000 62%,#ffffff12),#07080a;box-shadow:inset 0 0 18px #ffffff1a,-7px 3px 26px -15px #ff8a3c,8px -3px 30px -15px #4b7dff;transition:transform .35s cubic-bezier(.16,1,.3,1),border-color .2s;padding:2% 0}
+.familia .familia-carta svg{display:block;width:100%;height:100%;fill:none;stroke:#f4f0e4;stroke-linecap:round;stroke-linejoin:round}
+.familia .familia-carta svg text{fill:#f4f0e4;stroke:none;font:700 34px system-ui,sans-serif;dominant-baseline:middle}
+.familia .familia-carta:hover .familia-naipe,.familia .familia-carta:focus-visible .familia-naipe{transform:translateY(-10px);border-color:#fff}
+.familia .familia-carta:focus-visible{outline:2px solid #fff}
+.familia .familia-nombre{display:block;font-weight:700;font-size:1.05rem}
+.familia .familia-frase{display:block;font-size:.875rem;color:#c9c6bd;text-wrap:pretty}
+.familia[data-actual=kit] [data-web=kit] .familia-naipe,.familia[data-actual=brisa] [data-web=brisa] .familia-naipe,.familia[data-actual=voz] [data-web=voz] .familia-naipe,.familia[data-actual=cerebro] [data-web=cerebro] .familia-naipe{border:2px solid #fff;transform:translateY(-14px)}
+.familia[data-actual=kit] [data-web=kit] .familia-nombre::after,.familia[data-actual=brisa] [data-web=brisa] .familia-nombre::after,.familia[data-actual=voz] [data-web=voz] .familia-nombre::after,.familia[data-actual=cerebro] [data-web=cerebro] .familia-nombre::after{content:"Estás aquí";display:block;font-weight:400;font-size:.875rem;color:#ffb27a}
+.familia .familia-pie,.familia .familia-aqui{display:none}
+@media (max-width:700px){.familia .familia-mano{grid-template-columns:repeat(2,minmax(0,11rem));gap:2rem 1rem}}
+
+/* con WebGL: el lienzo dibuja las cartas y los enlaces quedan encima */
+section.familia.familia-3d{height:100vh;height:100svh;min-height:600px;padding:0}
+.familia .familia-lienzo{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.familia.familia-3d .familia-titulo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.familia.familia-3d .familia-mano{display:block}
+.familia.familia-3d .familia-carta{display:block;position:absolute;left:0;top:0}
+.familia.familia-3d .familia-naipe,.familia.familia-3d .familia-nombre,.familia.familia-3d .familia-frase{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0}
+.familia.familia-3d .familia-pie{display:block;position:absolute;z-index:40;left:1.25rem;right:1.25rem;bottom:max(1.25rem,env(safe-area-inset-bottom));text-align:center;text-wrap:balance;text-shadow:0 0 10px #000,0 0 3px #000;pointer-events:none}
+.familia.familia-3d .familia-aqui{display:block;position:absolute;z-index:40;left:0;top:0;white-space:nowrap;font-weight:700;font-size:.875rem;line-height:1.2;padding:.35rem .75rem;border-radius:2rem;background:#f4f0e4;color:#08080a;pointer-events:none}
+.familia.familia-3d:not([data-actual]) .familia-aqui{display:none}
+@media (prefers-reduced-motion:reduce){.familia *{transition:none!important}}
