@@ -294,12 +294,16 @@ struct Overview: View {
     private var title: String {
         if model.busy { return model.moving ? "Enviando a la Papelera" : "Analizando" }
         if !scanned { return "Listo para analizar" }
+        if model.files.isEmpty && model.inaccessible > 0 { return "Análisis incompleto" }
         return model.files.isEmpty ? "Todo en orden" : countLabel(model.files.count) + " para revisar"
     }
 
     private var subtitle: String {
         if model.busy { return model.status ?? "" }
         if !scanned { return "Busca archivos con más de \(model.options.days) días en las categorías activas." }
+        if model.files.isEmpty && model.inaccessible > 0 {
+            return "No se pudieron revisar todas las carpetas. Comprueba los permisos y vuelve a analizar."
+        }
         return model.files.isEmpty ? "No hay archivos antiguos en las categorías activas."
                                    : "El espacio se libera al vaciar la Papelera."
     }

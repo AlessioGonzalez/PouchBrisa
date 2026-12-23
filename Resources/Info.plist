@@ -8,8 +8,8 @@
     <key>CFBundleExecutable</key><string>PouchBrisa</string>
     <key>CFBundleIconFile</key><string>PouchBrisa</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleVersion</key><string>3</string>
-    <key>CFBundleShortVersionString</key><string>0.3.0</string>
+    <key>CFBundleVersion</key><string>4</string>
+    <key>CFBundleShortVersionString</key><string>0.3.1</string>
     <key>CFBundleDevelopmentRegion</key><string>es</string>
     <key>CFBundleLocalizations</key><array><string>es</string></array>
     <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>

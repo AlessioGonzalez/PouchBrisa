@@ -232,9 +232,15 @@ final class Model: ObservableObject {
             do {
                 let report = try await job.value
                 guard !job.isCancelled else { return }
-                load(report.files, keeping: selected)
+                // A path can now hold a different file, so marks never carry over to a new scan.
+                let removed = selected.count
+                load(report.files)
                 inaccessible = report.inaccessible
                 lastScan = Date()
+                if removed > 0 {
+                    messageTitle = "Marcas retiradas"
+                    message = "El análisis es nuevo y \(removed == 1 ? "se ha retirado 1 marca" : "se han retirado \(removed) marcas"). Vuelve a elegir los archivos."
+                }
                 AccessibilityNotification.Announcement(
                     "Análisis terminado. \(countLabel(report.files.count)), \(sizeLabel(total)) estimados.").post()
             } catch is CancellationError {

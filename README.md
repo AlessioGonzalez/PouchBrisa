@@ -8,7 +8,7 @@ Utilidad para macOS que encuentra cachés, registros, informes de errores e inst
 
 **[Leer el informe completo](docs/informe.md)** · [Página web con vídeo](https://alessiogonzalez.github.io/PouchBrisa/) · [Vídeo en MP4](docs/PouchBrisa-video.mp4) · [Descargar la app](https://github.com/AlessioGonzalez/PouchBrisa/releases/latest/download/PouchBrisa-Mac.zip) · [Informe en HTML](docs/informe.html) · [Instalación detallada](docs/instalacion.md) · [Datos de rendimiento](docs/datos/)
 
-> **Beta 0.3.0** · macOS 14 o posterior · Apple Silicon e Intel. El espacio que muestra es una **estimación**: se libera cuando vacías la Papelera desde Finder. Hasta entonces puedes recuperar cualquier archivo desde la Papelera.
+> **Beta 0.3.1** · macOS 14 o posterior · Apple Silicon e Intel. El espacio que muestra es una **estimación**: se libera cuando vacías la Papelera desde Finder. Hasta entonces puedes recuperar cualquier archivo desde la Papelera.
 
 ## Qué hay aquí
 

@@ -24,7 +24,7 @@ bash build.sh
 open build
 ```
 
-El script ejecuta las pruebas, compila para Apple Silicon e Intel, firma la app en local y crea el ZIP. Comprueba que aparece `Executed 19 tests, with 1 test skipped and 0 failures` (la prueba saltada es la medición opcional de rendimiento) y que termina con `Listo`. Si falla, no uses una compilación anterior. En la carpeta abierta busca **PouchBrisa.app**.
+El script ejecuta las pruebas, compila para Apple Silicon e Intel, firma la app en local y crea el ZIP. Comprueba que aparece `Executed 4 tests, with 0 failures` y `Executed 19 tests, with 1 test skipped and 0 failures` (la prueba saltada es la medición opcional de rendimiento) y que termina con `Listo`. Si falla, no uses una compilación anterior. En la carpeta abierta busca **PouchBrisa.app**.
 
 ## 2. Instalar
 
