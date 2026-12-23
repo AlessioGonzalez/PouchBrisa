@@ -19,12 +19,25 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.88em}
 .cab,.portada{background:var(--cielo)}
 .cab{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.3rem var(--lado)}
 .marca{display:flex;align-items:center;gap:.6rem;font-size:1.3rem;text-decoration:none}
-.cab nav{display:flex;gap:1.8rem}.cab nav a{text-decoration:none;padding:.3rem 0}.cab nav a:hover{text-decoration:underline}
+.cab nav{display:flex;gap:1.8rem}.cab a,footer a{min-height:2.75rem;display:inline-flex;align-items:center}.cab nav a{text-decoration:none}.cab nav a:hover{text-decoration:underline}
 
 .portada{position:relative;overflow:hidden;padding:clamp(1.5rem,4vw,3.5rem) var(--lado) clamp(2.5rem,5vw,4.5rem)}
 h1{font-size:clamp(2.9rem,7.6vw,7.4rem);line-height:.95;letter-spacing:-.055em}
-.entrada{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:1.4rem 3rem;margin:1.6rem 0 clamp(2rem,4vw,3.4rem)}
+.entrada{position:relative;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:1.4rem 3rem;margin:1.6rem 0 clamp(2rem,4vw,3.4rem)}
 .entrada p{font-size:1.3rem;max-width:44ch}
+/* Kibi sopla y las hojas marcadas vuelan a la Papelera. */
+.kibi{position:absolute;right:0;bottom:calc(100% + 1.2rem);width:clamp(9rem,17vw,17rem);overflow:visible;pointer-events:none}
+.kibi .boca,.soplo{opacity:0}
+.soplo path{stroke-dasharray:.35 1;stroke-dashoffset:.35}
+.kibi .cola{transform-box:fill-box;transform-origin:0 50%;animation:ondea 2.8s ease-in-out infinite alternate}
+.mofletes{transform-box:fill-box;transform-origin:center;transition:transform .2s}
+.kibi.sopla .boca,.kibi.sopla .soplo{opacity:1}.kibi.sopla .risa{opacity:0}
+.kibi.sopla .mofletes{transform:scale(1.25,1.5)}
+.kibi.sopla .cola{animation-duration:.22s}
+.kibi.sopla .soplo path{animation:sopla .9s linear infinite}
+.kibi.sopla .soplo path:nth-child(2){animation-delay:.25s}.kibi.sopla .soplo path:nth-child(3){animation-delay:.45s}
+@keyframes ondea{from{transform:rotate(-5deg) skewY(-4deg)}to{transform:rotate(6deg) skewY(5deg)}}
+@keyframes sopla{to{stroke-dashoffset:-1}}
 .boton{display:inline-block;background:var(--tinta);color:#fff;border:0;text-decoration:none;font-weight:700;padding:.85rem 1.6rem;border-radius:999px}
 .boton:hover{background:var(--acento);color:#fff}
 .boton:disabled{background:#9fc3ca;color:var(--tinta);cursor:default}
@@ -54,7 +67,20 @@ section:not(.portada){padding:clamp(4rem,9vw,8rem) var(--lado)}
 .grupo{display:flex;gap:.3rem;background:#fff;border-radius:999px;padding:.3rem}
 .grupo button{border:0;background:none;border-radius:999px;padding:.55rem 1.2rem}
 .grupo button[aria-pressed=true]{background:var(--tinta);color:#fff}
-.app img{display:block;width:100%;height:auto;max-width:76rem;margin:0 auto;border-radius:14px}
+/* La captura está en un Mac sobre una mesa. El tema cambia la luz del cuarto y «Archivos» acerca la cámara. */
+.mesa{--pared:#A9D6DE;--astro:#FFE2A3;--tabla:#7FB9C4;position:relative;overflow:hidden;margin:0 calc(var(--lado)*-1);padding:clamp(3rem,6vw,6rem) var(--lado) 0;height:clamp(34rem,66vw,62rem);background:var(--pared);perspective:1800px;transition:background-color .9s}
+.mesa.noche{--pared:#0C3840;--astro:#CFE9EE;--tabla:#08272d}
+.mesa::before{content:'';position:absolute;left:66%;top:4%;width:28%;aspect-ratio:1;border-radius:50%;background:var(--astro);transition:background-color .9s,transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.mesa.noche::before{transform:translate(-215%,-14%) scale(.5)}
+.mesa::after{content:'';position:absolute;inset:78% 0 0;background:var(--tabla);transition:background-color .9s}
+.camara{position:relative;z-index:1;width:min(64rem,78%);margin:0 auto;transform:rotateY(-5deg);transform-origin:50% 40%;transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.cerca .camara{transform:translateY(3%) rotateY(4deg) scale(1.13)}
+.app .mac{background:#101416;padding:.7rem;border-radius:20px}
+.app .mac img{display:block;width:100%;height:auto;border-radius:11px}
+.peana{width:22%;height:clamp(2.2rem,4.6vw,4.4rem);margin:0 auto;background:#c3ced1;clip-path:polygon(22% 0,78% 0,84% 82%,100% 82%,100% 100%,0 100%,0 82%,16% 82%);transition:background-color .9s}
+.noche .peana{background:#6d8388}
+.reflejo{display:block;width:100%;height:auto;margin-top:.4rem;transform:scaleY(-1);opacity:.3;border-radius:11px;-webkit-mask:linear-gradient(transparent 72%,#000);mask:linear-gradient(transparent 72%,#000)}
+.kibi-mesa{position:absolute;right:-15%;top:43%;width:15%;height:auto}
 .par{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:2.5rem 5rem;align-items:start}
 .par .grande{font-size:1.3rem;margin-top:1.2rem}
 .sitios{margin:0}
@@ -65,10 +91,20 @@ section:not(.portada){padding:clamp(4rem,9vw,8rem) var(--lado)}
 .sitios code{overflow-wrap:anywhere}
 .nunca{background:var(--tinta);color:#fff}
 .nunca a:hover{color:var(--cielo)}.nunca :focus-visible{outline-color:var(--cielo)}
-.nunca ul{list-style:none;margin:3rem 0 0;padding:0;columns:2;column-gap:5rem}
-.nunca li{break-inside:avoid;padding-bottom:2rem}.nunca li p{color:#cfe9ee;margin-top:.25rem}
+.nunca .grande{margin-top:1rem;font-size:1.3rem;color:var(--cielo)}
+.nunca ul{list-style:none;margin:3.4rem 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.2rem 1.4rem}
+/* Hojas como las de la portada, pero clavadas: el viento las mece y no se van. */
+.nunca li{position:relative;background:#fff;color:var(--tinta);border-radius:4px 26px 4px 4px;padding:2.1rem 1.5rem 1.6rem;transform-origin:50% 0}
+.nunca li::before{content:'';position:absolute;left:50%;top:-.6rem;width:1.3rem;height:1.3rem;margin-left:-.65rem;border-radius:50%;background:var(--c2);box-shadow:inset -.2rem -.2rem 0 #0003}
+.nunca li p{margin-top:.4rem;font-size:1.05rem;line-height:1.5}
+.nunca.viento li{animation:mece 2.6s ease-out both;animation-delay:calc(var(--n)*.12s)}
+.nunca li:nth-child(2){--n:1}.nunca li:nth-child(3){--n:2}.nunca li:nth-child(4){--n:.5}.nunca li:nth-child(5){--n:1.5}.nunca li:nth-child(6){--n:2.5}
+@keyframes mece{0%,100%{transform:none}15%{transform:rotate(3.2deg)}35%{transform:rotate(-2.2deg)}55%{transform:rotate(1.4deg)}75%{transform:rotate(-.6deg)}}
 video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#0c1416;border-radius:14px}
-.vid p{margin-top:1rem}
+.vid p{margin-top:1rem}.vid .grande{font-size:1.3rem}.vid .marco{margin-top:2.4rem}.vid a{display:inline-block;padding:.6rem 0}
+.marco{position:relative}
+.ver{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(4rem,8vw,6.5rem);aspect-ratio:1;border:0;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--cielo);color:var(--tinta);cursor:pointer}
+.ver svg{width:44%}.ver:hover{transform:translate(-50%,-50%) scale(1.06)}
 .cifras{background:var(--cielo)}
 table{width:100%;border-collapse:collapse;margin:2.6rem 0 1.4rem;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:.9rem 0;font-weight:400;border-bottom:1px solid #8fb9c1}
@@ -82,16 +118,20 @@ td span::before{content:'';height:1.5rem;min-width:3px;width:calc((100% - 5rem)*
 .pasos p{margin-top:.3rem}
 .aviso{background:var(--claro);border-radius:4px 26px 4px 4px;padding:1.3rem 1.5rem;margin:3rem 0 2rem;max-width:none}
 .enlaces{display:flex;flex-wrap:wrap;gap:.8rem 1.8rem;align-items:center}
+.enlaces a:not(.boton){min-height:2.75rem;display:inline-flex;align-items:center}
 .dudas{background:var(--claro)}
 .dudas details{border-bottom:1px solid #b9d5da}.dudas summary{cursor:pointer;font-size:1.35rem;padding:1.1rem 0}.dudas details p{padding-bottom:1.3rem}
 footer{background:var(--cielo);padding:2.4rem var(--lado);display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem 3rem}
-footer nav{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem}
-@media(max-width:1000px){.hojas{grid-template-columns:repeat(2,minmax(0,1fr))}.par{grid-template-columns:minmax(0,1fr)}.pasos{grid-template-columns:minmax(0,1fr)}}
+footer nav{display:flex;flex-wrap:wrap;gap:0 1.4rem}
+@media(max-width:1000px){.hojas{grid-template-columns:repeat(2,minmax(0,1fr))}.par{grid-template-columns:minmax(0,1fr)}.pasos{grid-template-columns:minmax(0,1fr)}.nunca ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){
+  .mesa{height:auto;padding-block:2.2rem;perspective:none}.mesa::after{inset:86% 0 0}.camara{width:100%}.camara,.cerca .camara{transform:none}.mesa .peana,.mesa .reflejo,.mesa .kibi-mesa{display:none}
   .cab nav a:not(:last-child){display:none}
   .hojas{gap:.6rem}.hoja{padding:.8rem .8rem .8rem .9rem}.hoja b{font-size:.95rem}.hoja span{font-size:.95rem}
-  .nunca ul{columns:1}
+  .nunca ul{grid-template-columns:minmax(0,1fr)}
+  .kibi{bottom:-.4rem;width:6.6rem}
+  .app img{border-radius:10px}
   tbody th{display:block;width:auto;border:0;padding-bottom:0}td{display:block;width:auto;padding:.35rem 0;border:0}tbody tr{display:block;border-bottom:1px solid #8fb9c1;padding:.5rem 0}
   thead{position:absolute;clip-path:inset(50%)}td::before{content:attr(data-t);display:block;color:var(--medio)}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
