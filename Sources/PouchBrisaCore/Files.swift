@@ -30,8 +30,8 @@ public struct Candidate: Identifiable, Sendable {
     public let url: URL
     /// Path folded for case- and accent-insensitive search, computed once.
     let searchKey: String
-    /// File name for natural ordering ("cache2" before "cache10"), computed once.
-    let nameKey: String
+    /// Position by name in natural order ("cache2" before "cache10") within its scan, computed once.
+    fileprivate(set) var nameRank = 0
     public let category: FileGroup
     public let bytes: Int64
     public let modified: Date
@@ -76,15 +76,20 @@ public struct Cleaner: Sendable {
         result.inaccessible = summary.issues.values.reduce(0,+)
         result.incomplete = Set(summary.incomplete.map { FileGroup.allCases[$0] })
         result.files.reserveCapacity(report.count)
+        var names = [(key: String, id: String, offset: Int)]()
+        names.reserveCapacity(report.count)
         for i in 0..<report.count {
             let row = try report.item(i)
             guard row.quick >= 0, row.reason.length == 0 else { continue }
             let path = displayPath(row.path.value)
             let url = URL(fileURLWithPath:path, isDirectory:false)
+            names.append((Self.naturalKey(url.lastPathComponent), path, result.files.count))
             result.files.append(Candidate(id:path, url:url, searchKey:Self.fold(path),
-                nameKey:Self.naturalKey(url.lastPathComponent), category:FileGroup.allCases[Int(row.quick)],
-                bytes:Int64(row.bytes), modified:Date(timeIntervalSince1970:Double(row.modified)), index:i, report:report))
+                category:FileGroup.allCases[Int(row.quick)], bytes:Int64(row.bytes), modified:Date(timeIntervalSince1970:Double(row.modified)), index:i, report:report))
         }
+        try Task.checkCancellation()
+        names.sort { $0.key == $1.key ? $0.id < $1.id : $0.key < $1.key }
+        for (rank, name) in names.enumerated() { result.files[name.offset].nameRank = rank }
         return result
     }
 
@@ -176,11 +181,20 @@ public struct FileFilter: Equatable, Sendable {
         switch order {
         case .largest: return items
         case .smallest: return items.reversed()
-        case .newest: return items.sorted { $0.modified > $1.modified }
-        case .oldest: return items.sorted { $0.modified < $1.modified }
-        case .name: return items.sorted { $0.nameKey == $1.nameKey ? $0.id < $1.id : $0.nameKey < $1.nameKey }
-        case .nameDescending: return items.sorted { $0.nameKey == $1.nameKey ? $0.id > $1.id : $0.nameKey > $1.nameKey }
+        case .newest: return Self.sorted(items) { -$0.modified.timeIntervalSinceReferenceDate }
+        case .oldest: return Self.sorted(items) { $0.modified.timeIntervalSinceReferenceDate }
+        case .name: return Self.sorted(items) { $0.nameRank }
+        case .nameDescending: return Self.sorted(items) { -$0.nameRank }
         }
+    }
+
+    /// Sorts small keys instead of whole candidates. Equal keys keep the order of `items`.
+    private static func sorted<Key: Comparable>(_ items: [Candidate], by key: (Candidate) -> Key) -> [Candidate] {
+        var keys = [(key: Key, offset: Int)]()
+        keys.reserveCapacity(items.count)
+        for (offset, item) in items.enumerated() { keys.append((key(item), offset)) }
+        keys.sort { a, b in a.key == b.key ? a.offset < b.offset : a.key < b.key }
+        return keys.map { items[$0.offset] }
     }
 
     /// Byte search over UTF-8: about 25 times faster than String.contains on large lists.
