@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PouchBrisa: limpia tu Mac, solo lo que tú marques</title>
-<meta name="description" content="Encuentra cachés, registros, informes de errores e instaladores antiguos en tu Mac. Tú marcas qué va a la Papelera. Gratis, de código abierto y sin red.">
+<meta name="description" content="Encuentra duplicados, restos de apps, dependencias de proyectos, cachés e instaladores antiguos en tu Mac. Tú marcas qué va a la Papelera. Gratis, de código abierto y sin red.">
 <meta name="theme-color" content="#CFE9EE">
 <link rel="canonical" href="https://alessiogonzalez.github.io/PouchBrisa/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_ES">
 <meta property="og:title" content="PouchBrisa: limpia tu Mac, solo lo que tú marques">
-<meta property="og:description" content="Cachés, registros e instaladores antiguos. Tú decides qué va a la Papelera.">
+<meta property="og:description" content="Duplicados, restos de apps, cachés e instaladores antiguos. Tú decides qué va a la Papelera.">
 <meta property="og:url" content="https://alessiogonzalez.github.io/PouchBrisa/">
 <meta property="og:image" content="https://alessiogonzalez.github.io/PouchBrisa/web/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -19,14 +19,14 @@
 <link rel="icon" type="image/svg+xml" href="web/logo.svg">
 <link rel="preload" href="web/Outfit-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="web/brisa.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"PouchBrisa","applicationCategory":"UtilitiesApplication","operatingSystem":"macOS 14","softwareVersion":"0.3.1","description":"Limpieza de cachés y archivos antiguos para Mac: revisas y marcas antes de mandar nada a la Papelera.","license":"https://opensource.org/license/mit","url":"https://alessiogonzalez.github.io/PouchBrisa/","downloadUrl":"https://github.com/AlessioGonzalez/PouchBrisa/releases/latest/download/PouchBrisa-Mac.zip","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"author":{"@type":"Person","name":"Alessio Gonzalez"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"PouchBrisa","applicationCategory":"UtilitiesApplication","operatingSystem":"macOS 14","softwareVersion":"2.0.0","description":"Duplicados, restos de apps, cachés y archivos antiguos para Mac: revisas y marcas antes de mandar nada a la Papelera.","license":"https://opensource.org/license/mit","url":"https://alessiogonzalez.github.io/PouchBrisa/","downloadUrl":"https://github.com/AlessioGonzalez/PouchBrisa/releases/latest/download/PouchBrisa-Mac.zip","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"author":{"@type":"Person","name":"Alessio Gonzalez"}}</script>
 <link rel="stylesheet" href="web/familia.css">
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
 <header class="cab">
   <a class="marca" href="#contenido"><img src="web/logo.svg" width="55" height="48" alt="">PouchBrisa</a>
-  <nav aria-label="Principal"><a href="#donde">Dónde mira</a><a href="#nunca">Qué no toca</a><a href="informe.html">Informe</a><a href="#instalar">Instalar</a></nav>
+  <nav aria-label="Principal"><a href="#donde">Dónde mira</a><a href="#app">Qué responde</a><a href="#nunca">Qué no toca</a><a href="informe.html">Informe</a><a href="#instalar">Instalar</a></nav>
 </header>
 
 <main id="contenido">
@@ -34,7 +34,7 @@
   <canvas class="aire" id="aire" aria-hidden="true"></canvas>
   <h1>Limpia tu Mac. <br>Solo lo que <br>tú marques.</h1>
   <div class="entrada">
-    <p>PouchBrisa encuentra cachés, registros e instaladores antiguos. Tú eliges cuáles van a la Papelera. Nunca la vacía.</p>
+    <p>PouchBrisa encuentra duplicados, restos de apps, cachés e instaladores antiguos. Tú eliges qué va a la Papelera. Nunca la vacía.</p>
     <a class="boton" href="https://github.com/AlessioGonzalez/PouchBrisa/releases/latest/download/PouchBrisa-Mac.zip">Descargar para Mac</a>
     <svg class="kibi" id="kibi" viewBox="-2 2 100 78" aria-hidden="true">
       <g class="soplo" transform="rotate(-24 34 52)" fill="none" stroke="#0C3840" stroke-width="1.5" stroke-linecap="round"><path pathLength="1" d="M31 52C8 56-14 44-34 54s-34 20-52 14"/><path pathLength="1" d="M32 55C12 64-8 58-26 68s-30 16-46 12"/><path pathLength="1" d="M30 49C10 46-6 36-28 42s-26 12-40 8"/></g>
@@ -76,12 +76,12 @@
   <canvas id="carpeta" aria-hidden="true"></canvas>
   <div class="cuenta-carpeta">
     <h2>Mira en cuatro carpetas</h2>
-    <p class="grande">Propone lo que lleva más de 30 días sin cambios. Puedes ajustarlo a 7, 14, 60 o 90.</p>
+    <p class="grande">El análisis rápido propone lo que lleva más de 30 días sin cambios. Puedes ajustarlo a 7, 14, 60 o 90.</p>
     <dl class="sitios" id="sitios" aria-live="polite">
     <div><dt>Cachés de apps</dt><dd><code>~/Library/Caches</code>. Deja fuera bases de datos, preferencias, bloqueos y llaveros.</dd></div>
     <div><dt>Registros</dt><dd><code>~/Library/Logs</code>. Archivos .log y .log.gz.</dd></div>
     <div><dt>Diagnósticos</dt><dd><code>~/Library/Logs/<wbr>DiagnosticReports</code>. Informes de cierres y bloqueos de apps.</dd></div>
-    <div><dt>Instaladores</dt><dd><code>~/Downloads</code>. Solo .dmg y .pkg. Viene desactivada, y macOS te pide permiso al activarla.</dd></div>
+    <div><dt>Instaladores</dt><dd><code>~/Downloads</code>. Solo .dmg, .pkg, .iso y .xip. Viene desactivada, y macOS te pide permiso al activarla.</dd></div>
     </dl>
     <div class="elige" id="elige" role="group" aria-label="Carpeta" hidden><button type="button" aria-pressed="true">Cachés</button><button type="button" aria-pressed="false">Registros</button><button type="button" aria-pressed="false">Diagnósticos</button><button type="button" aria-pressed="false">Instaladores</button></div>
   </div>
@@ -95,19 +95,24 @@
   </svg>
 </section>
 
-<section class="app">
+<section class="app" id="app">
   <div class="fila">
-    <div><h2>Así es la app</h2><p>Capturas reales con datos ficticios.</p></div>
-    <div style="display:flex;flex-wrap:wrap;gap:.6rem">
-      <div class="grupo" data-k="vista" role="group" aria-label="Vista"><button type="button" data-v="resumen" aria-pressed="true">Resumen</button><button type="button" data-v="archivos" aria-pressed="false">Archivos</button></div>
-      <div class="grupo" data-k="tema" role="group" aria-label="Tema"><button type="button" data-v="claro" aria-pressed="true">Claro</button><button type="button" data-v="oscuro" aria-pressed="false">Oscuro</button></div>
-    </div>
+    <div><h2>Pregúntale a tu Mac</h2><p>Elige una pregunta y mira la respuesta en la app. Son capturas reales con datos ficticios.</p></div>
+    <div class="grupo" data-k="tema" role="group" aria-label="Tema"><button type="button" data-v="claro" aria-pressed="true">Claro</button><button type="button" data-v="oscuro" aria-pressed="false">Oscuro</button></div>
   </div>
+  <!-- Sin JavaScript se leen todas; con él, cada pregunta es un botón que cambia la captura. -->
+  <dl class="preguntas" id="preguntas" data-vistas="resumen duplicados apps proyectos estado">
+    <div><dt>¿Qué puedo quitar ya?</dt><dd>El Resumen suma cachés, registros, diagnósticos e instaladores antiguos, y te dice de dónde sale cada mega.</dd></div>
+    <div><dt>¿Qué tengo repetido?</dt><dd>Compara los archivos byte a byte. Eliges la copia que se queda y vuelve a comprobarla antes de mover las demás. Las fotos y los vídeos parecidos salen aparte.</dd></div>
+    <div><dt>¿Qué deja una app al irse?</dt><dd>Reúne la app y los datos que llevan su identificador exacto. Lo que puede ser tuyo aparece sin marcar. También busca restos de apps que ya no están.</dd></div>
+    <div><dt>¿Cuánto pesan mis proyectos?</dt><dd>Encuentra <code>node_modules</code>, <code>target</code> y otras carpetas que se vuelven a generar, cachés de desarrollo y modelos de IA. Si Git guarda algo dentro, no se tocan.</dd></div>
+    <div><dt>¿Cómo va mi Mac ahora?</dt><dd>Procesador, memoria, disco, red, batería y las apps que más consumen. Una nota de salud te explica cada punto que resta.</dd></div>
+  </dl>
 <div class="mesa" id="mesa">
     <div class="camara">
-      <div class="mac"><picture><source id="captura-movil" media="(max-width:700px)" srcset="web/movil-resumen-claro.webp" width="720" height="720"><img id="captura" src="PouchBrisa.webp" width="1600" height="1088" loading="lazy" alt="Resumen de PouchBrisa con el espacio estimado y las cuatro categorías, en modo claro, con datos ficticios"></picture></div>
+      <div class="mac"><picture><source id="captura-movil" media="(max-width:700px)" srcset="web/movil-resumen-claro.webp" width="760" height="760"><img id="captura" src="web/vista-resumen-claro.webp" width="1600" height="1088" loading="lazy" alt="Resumen de PouchBrisa con el espacio estimado y las cuatro categorías, en modo claro, con datos ficticios"></picture></div>
       <div class="peana" aria-hidden="true"></div>
-      <img class="reflejo" id="reflejo" src="PouchBrisa.webp" width="1600" height="1088" loading="lazy" alt="" aria-hidden="true">
+      <img class="reflejo" id="reflejo" src="web/vista-resumen-claro.webp" width="1600" height="1088" loading="lazy" alt="" aria-hidden="true">
       <img class="kibi-mesa" src="web/logo.svg" width="64" height="64" loading="lazy" alt="" aria-hidden="true">
     </div>
   </div>
@@ -127,10 +132,10 @@
       <li data-p="archivos" style="--f:1;--s:29"><a href="web/muro-archivos.webp"><img src="web/muro-archivos.webp" width="1500" height="1020" loading="lazy" decoding="async" alt="Lista de archivos en modo oscuro con cuatro marcados"></a><p><b>Archivos, en oscuro</b> <span>Busca, ordena y marca lo que reconozcas.</span></p></li>
       <li data-p="papelera" style="--f:1;--s:32"><a href="web/muro-papelera.webp"><img src="web/muro-papelera.webp" width="1000" height="260" loading="lazy" decoding="async" alt="Botones Desmarcar todo y A la Papelera"></a><p><b>A la Papelera…</b> <span>El aviso te enseña el recuento y el tamaño antes de mover nada.</span></p></li>
       <li data-p="ajustes" style="--f:1;--s:20"><a href="web/muro-ajustes.webp"><img src="web/muro-ajustes.webp" width="912" height="926" loading="lazy" decoding="async" alt="Ajustes de apariencia: tema, fondo, brillo de color y densidad"></a><p><b>Apariencia</b> <span>Tema automático, claro u oscuro, fondo, color del brillo y densidad de la lista.</span></p></li>
-      <li data-p="degradado" style="--f:1;--s:29"><a href="web/muro-degradado.webp"><img src="web/muro-degradado.webp" width="1500" height="1020" loading="lazy" decoding="async" alt="Resumen con fondo degradado y brillo violeta"></a><p><b>Fondo degradado</b> <span>El Resumen sin el paisaje. También hay un fondo liso.</span></p></li>
-      <li data-p="lista" style="--f:2;--s:29"><a href="web/muro-lista.webp"><img src="web/muro-lista.webp" width="1500" height="1020" loading="lazy" decoding="async" alt="Lista de archivos compacta, sin nada marcado"></a><p><b>Lista compacta</b> <span>Cada archivo ocupa una sola línea.</span></p></li>
+      <li data-p="apps" style="--f:1;--s:29"><a href="web/muro-apps.webp"><img src="web/muro-apps.webp" width="1500" height="1020" loading="lazy" decoding="async" alt="Una app con sus preferencias marcadas y sus datos personales sin marcar"></a><p><b>Desinstalar apps</b> <span>La app y sus datos. Lo que puede ser tuyo aparece sin marcar.</span></p></li>
+      <li data-p="duplicados" style="--f:2;--s:29"><a href="web/muro-duplicados.webp"><img src="web/muro-duplicados.webp" width="1500" height="1020" loading="lazy" decoding="async" alt="Dos grupos de copias en modo oscuro, con una copia conservada en cada uno"></a><p><b>Duplicados</b> <span>Eliges qué copia se queda antes de marcar las demás.</span></p></li>
       <li data-p="fila" style="--f:2;--s:36"><a href="web/muro-fila.webp"><img src="web/muro-fila.webp" width="1100" height="408" loading="lazy" decoding="async" alt="Tres archivos de la lista; region-norte.tiles está marcado"></a><p><b>Un archivo de cerca</b> <span>Nombre, carpeta y casilla. Solo se mueve lo que marcas.</span></p></li>
-      <li data-p="paisaje" style="--f:2;--s:29"><a href="web/muro-paisaje.webp"><img src="web/muro-paisaje.webp" width="1500" height="1020" loading="lazy" decoding="async" alt="Resumen en modo oscuro con montañas y luna de fondo"></a><p><b>Fondo paisaje</b> <span>Con el tema oscuro y el brillo ámbar.</span></p></li>
+      <li data-p="proyectos" style="--f:2;--s:29"><a href="web/muro-proyectos.webp"><img src="web/muro-proyectos.webp" width="1500" height="1020" loading="lazy" decoding="async" alt="Cuatro proyectos en modo oscuro con dos carpetas marcadas"></a><p><b>Proyectos y cachés</b> <span>Las carpetas que se vuelven a generar, agrupadas por proyecto.</span></p></li>
       <li data-p="muestras" style="--f:2;--s:32"><a href="web/muro-muestras.webp"><img src="web/muro-muestras.webp" width="900" height="190" loading="lazy" decoding="async" alt="Cuatro muestras de color y la opción sin brillo"></a><p><b>Color del brillo</b> <span>Se cambia en Ajustes, dentro de Apariencia.</span></p></li>
       <li data-p="actividad" style="--f:2;--s:34"><a href="web/muro-actividad.webp"><img src="web/muro-actividad.webp" width="1500" height="840" loading="lazy" decoding="async" alt="Actividad con seis limpiezas y su gráfico de barras"></a><p><b>Actividad</b> <span>El historial guarda fecha, recuento y tamaño. Sin nombres ni rutas.</span></p></li>
       <li data-p="categorias" style="--f:2;--s:27"><a href="web/muro-categorias.webp"><img src="web/muro-categorias.webp" width="1000" height="732" loading="lazy" decoding="async" alt="Categorías con el número de archivos y el tamaño de cada una"></a><p><b>Las cuatro categorías</b> <span>Cachés, registros, diagnósticos e instaladores, cada una con su recuento.</span></p></li>
@@ -149,30 +154,30 @@
     <li><h3>Tu Papelera</h3><p>Lo que mueves se queda ahí hasta que tú la vacíes en Finder. Hasta entonces no se libera espacio.</p></li>
     <li><h3>Lo que no ves</h3><p>Si una búsqueda oculta algo que habías marcado, el botón se bloquea hasta que revises toda la selección.</p></li>
     <li><h3>Un archivo que ha cambiado</h3><p>Antes de mover repite las comprobaciones. Si el tamaño, la fecha o el propio archivo no coinciden, lo deja donde está.</p></li>
-    <li><h3>Archivos de otros</h3><p>Omite los de otros usuarios y discos, los enlaces, los paquetes y los elementos ocultos o bloqueados.</p></li>
+    <li><h3>Lo que no es tuyo</h3><p>Omite las apps de Apple, los archivos de otros usuarios, los enlaces y lo bloqueado. Los discos externos solo los lee.</p></li>
     <li><h3>La red</h3><p>No se conecta a nada, no tiene telemetría y no deja servicios en segundo plano.</p></li>
-    <li><h3>Nombres en el historial</h3><p>Guarda fecha, recuento y tamaño de hasta 30 limpiezas. Sin nombres ni rutas, y puedes borrarlo.</p></li>
+    <li><h3>Nombres en el historial</h3><p>Guarda fecha, recuento y tamaño de hasta 30 limpiezas, y puedes borrarlo. Solo los perfiles que tú crees recuerdan carpetas.</p></li>
   </ul>
 </section>
 
 <section class="vid">
   <h2>Mírala en acción</h2>
-  <p class="grande">Un minuto y medio, desde el análisis hasta la Papelera.</p>
+  <p class="grande">Un minuto y medio de análisis rápido, desde el Resumen hasta la Papelera. Grabado con la versión 0.3.1.</p>
   <video controls preload="none" playsinline width="1920" height="1080" poster="PouchBrisa-poster.jpg" aria-label="Vídeo de PouchBrisa"><source src="PouchBrisa-video.mp4" type="video/mp4">Tu navegador no reproduce vídeo. <a href="PouchBrisa-video.mp4">Descarga el vídeo</a>.</video>
   <p><a href="PouchBrisa-reel.mp4">Ver la versión vertical</a></p>
 </section>
 
 <section class="cifras" id="cifras">
-  <h2>Busca entre 300.000 archivos en 39 ms</h2>
+  <h2>Busca entre 300.000 archivos en 83 ms</h2>
   <table>
     <thead><tr><th scope="col">Archivos</th><th scope="col">Buscar</th><th scope="col">Ordenar por nombre</th></tr></thead>
     <tbody>
-      <tr><th scope="row">10.000</th><td data-t="Buscar"><span style="--w:.005">1 ms</span></td><td data-t="Ordenar por nombre"><span style="--w:.014">3 ms</span></td></tr>
-      <tr><th scope="row">100.000</th><td data-t="Buscar"><span style="--w:.057">12 ms</span></td><td data-t="Ordenar por nombre"><span style="--w:.297">62 ms</span></td></tr>
-      <tr><th scope="row">300.000</th><td data-t="Buscar"><span style="--w:.187">39 ms</span></td><td data-t="Ordenar por nombre"><span style="--w:1">209 ms</span></td></tr>
+      <tr><th scope="row">10.000</th><td data-t="Buscar"><span style="--w:.002">2 ms</span></td><td data-t="Ordenar por nombre"><span style="--w:.014">15 ms</span></td></tr>
+      <tr><th scope="row">100.000</th><td data-t="Buscar"><span style="--w:.018">19 ms</span></td><td data-t="Ordenar por nombre"><span style="--w:.305">320 ms</span></td></tr>
+      <tr><th scope="row">300.000</th><td data-t="Buscar"><span style="--w:.079">83 ms</span></td><td data-t="Ordenar por nombre"><span style="--w:1">1.050 ms</span></td></tr>
     </tbody>
   </table>
-  <p>Mediana de tres repeticiones con archivos ficticios. Depende del equipo. <a href="datos/rendimiento.csv">Datos en CSV</a> y <a href="informe.html#s4">método en el informe</a>.</p>
+  <p>Versión 2.0. Mediana de tres repeticiones con archivos ficticios, en un Mac ocupado con otras tareas. En otra medición, ordenar 300.000 archivos tardó el doble. <a href="datos/rendimiento-2.0.csv">Datos en CSV</a> y <a href="informe.html#s4">método en el informe</a>.</p>
 </section>
 
 <section class="instala" id="instalar">
@@ -182,17 +187,17 @@
     <li><div class="papel" aria-hidden="true"><img src="web/logo.svg" width="64" height="64" loading="lazy" alt=""><b>PouchBrisa</b></div><div class="frente"><h3>Muévela a Aplicaciones</h3><p>Ábrela desde ahí.</p></div></li>
     <li><div class="papel" aria-hidden="true"><kbd>⌘</kbd><kbd>R</kbd></div><div class="frente"><h3>Analiza y revisa</h3><p>Pulsa ⌘R y marca solo lo que reconozcas. Usa tus apps un día antes de vaciar la Papelera.</p></div></li>
   </ol>
-  <p class="aviso"><b>Es una beta con firma local.</b> No tiene firma Developer ID ni notarización de Apple. Si macOS la bloquea, compílala con <code>bash build.sh</code> o mira cómo <a href="https://support.apple.com/es-es/guide/mac-help/mh40616/mac">abrir apps de desarrolladores no identificados</a>. No desactives Gatekeeper.</p>
-  <div class="enlaces"><a class="boton" href="https://github.com/AlessioGonzalez/PouchBrisa/releases/latest/download/PouchBrisa-Mac.zip">Descargar la beta 0.3.1</a><a href="https://github.com/AlessioGonzalez/PouchBrisa/blob/main/docs/instalacion.md">Guía de instalación</a><a href="https://github.com/AlessioGonzalez/PouchBrisa">Código en GitHub</a></div>
+  <p class="aviso"><b>La app lleva firma local.</b> No tiene firma Developer ID ni notarización de Apple. Si macOS la bloquea, compílala con <code>bash build.sh</code> o mira cómo <a href="https://support.apple.com/es-es/guide/mac-help/mh40616/mac">abrir apps de desarrolladores no identificados</a>. No desactives Gatekeeper.</p>
+  <div class="enlaces"><a class="boton" href="https://github.com/AlessioGonzalez/PouchBrisa/releases/latest/download/PouchBrisa-Mac.zip">Descargar PouchBrisa 2.0</a><a href="https://github.com/AlessioGonzalez/PouchBrisa/blob/main/docs/instalacion.md">Guía de instalación</a><a href="https://github.com/AlessioGonzalez/PouchBrisa">Código en GitHub</a></div>
 </section>
 
 <section class="dudas">
   <div class="dudas-cab"><h2>Preguntas</h2><img src="web/logo.svg" width="64" height="64" loading="lazy" alt="" aria-hidden="true"></div>
   <div>
   <details><summary>¿Es seguro quitar cachés y registros?</summary><p>Que un archivo sea antiguo no prueba que sobre. Algunas apps guardan contenido sin conexión en su caché y otras lo volverán a descargar. Por eso revisas cada archivo.</p></details>
-  <details><summary>¿Qué permisos pide?</summary><p>Ninguno, salvo que actives Instaladores: entonces macOS te pide permiso para leer Descargas.</p></details>
+  <details><summary>¿Qué permisos pide?</summary><p>Los de las carpetas que elijas. Si macOS no deja desinstalar una app, actívala en Gestión de apps y, para sus contenedores, en Acceso total al disco. Los avisos son opcionales.</p></details>
   <details><summary>¿Cómo la desinstalo?</summary><p>Muévela a la Papelera. No instala nada más. El historial está en sus preferencias y puedes borrarlo antes desde la app.</p></details>
-  <details><summary>¿Qué falta por validar?</summary><p>VoiceOver, el teclado y la Papelera real en sesión gráfica. Lo cuenta el <a href="informe.html">informe técnico</a>.</p></details>
+  <details><summary>¿Qué falta por validar?</summary><p>VoiceOver, la Papelera real, un Mac con Intel y discos externos. El <a href="informe.html">informe técnico</a> describe la versión 0.3.</p></details>
   </div>
 </section>
 <section class="familia" data-actual="brisa" aria-labelledby="familia-titulo">

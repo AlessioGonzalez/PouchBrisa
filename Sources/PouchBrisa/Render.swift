@@ -134,6 +134,7 @@ func renderArtwork(model: Model, preview: PreviewData) async {
             model.plan.keep(kept,true,in:r)
             for f in group { model.plan.mark(f,in:r) }
         }
+        await capture("../duplicados-claro.png",dark:false,page:.explore(.copies))
         await capture("../duplicados.png",dark:true,page:.explore(.copies))
         await capture("../mapa.png",dark:false,page:.explore(.map))
         await capture("../plan.png",dark:false,page:.explore(.plan))
@@ -213,9 +214,23 @@ private func renderMaintenance(
         let id = "com.ejemplo." + name.replacingOccurrences(of: " ", with: "")
         add("Applications/\(name).app/Contents/Info.plist", 0, text: """
             <?xml version="1.0"?><plist version="1.0"><dict><key>CFBundleIdentifier</key><string>\(id)</string>
+            <key>CFBundleExecutable</key><string>programa</string><key>CFBundlePackageType</key><string>APPL</string>
             <key>CFBundleShortVersionString</key><string>\(version)</string></dict></plist>
             """)
-        add("Applications/\(name).app/Contents/MacOS/programa", kb)
+        add("Applications/\(name).app/Contents/Resources/datos.bin", kb)
+        // Un ejecutable válido y un icono propio, para que Finder no la dibuje como app dañada.
+        let app = home.appendingPathComponent("Applications/\(name).app")
+        try! fm.createDirectory(at: app.appendingPathComponent("Contents/MacOS"), withIntermediateDirectories: true)
+        try! fm.copyItem(
+            at: URL(fileURLWithPath: "/usr/bin/true"), to: app.appendingPathComponent("Contents/MacOS/programa"))
+        let (symbol, group): (String, FileGroup) =
+            name == "Editor" ? ("pencil.and.outline", .logs)
+            : name == "Cuaderno" ? ("book.closed.fill", .installers) : ("map.fill", .reports)
+        let icon = ImageRenderer(
+            content: Image(systemName: symbol).font(.system(size: 210)).foregroundStyle(.white)
+                .frame(width: 420, height: 420)
+                .background(group.tint.gradient, in: RoundedRectangle(cornerRadius: 96)).padding(46))
+        if let image = icon.nsImage { NSWorkspace.shared.setIcon(image, forFile: app.path) }
         add("Library/Preferences/\(id).plist", 4)
         add("Library/Containers/\(id)/Data/Documents/notas.db", kb / 4)
         add("Library/Application Support/\(id)/datos.db", kb / 6)
@@ -246,6 +261,7 @@ private func renderMaintenance(
     if let app = model.tools[.apps]?.rows.first { model.inspect(app) }
     await settle()
     await capture(out + "apps-detalle.png", true, .tool(.apps))
+    await capture(out + "apps-detalle-claro.png", false, .tool(.apps))
     model.search(.orphans)
     await settle()
     await capture(out + "restos.png", false, .tool(.orphans))
@@ -253,6 +269,19 @@ private func renderMaintenance(
     await settle()
     model.mark(model.idle(model.tools[.projects]?.rows ?? []), true, in: .projects)
     await capture(out + "proyectos.png", false, .tool(.projects))
+    await capture(out + "proyectos-oscuro.png", true, .tool(.projects))
+    StatusPage.example = { i in
+        let wave = sin(Double(i) / 4) * 9 + sin(Double(i) / 1.7) * 4
+        let loads = [("Editor", 41.0, 1_900, 6), ("Mapas de costa", 18.0, 1_240, 3), ("Cuaderno", 7.0, 620, 2)].map {
+            #"{"name":"\#($0.0)","cpu":\#($0.1),"memory":\#($0.2 * 1_000_000),"count":\#($0.3)}"#
+        }.joined(separator: ",")
+        let json = """
+            {"cpu":\(24 + wave),"cores":[62,41,30,22,18,12,9,6],"memory":17179869184,"used":9800000000,"swap":0,
+            "pressure":1,"down":\(900_000 + wave * 42_000),"up":\(210_000 - wave * 9_000),"uptime":2937600,
+            "by_cpu":[\(loads)],"by_memory":[\(loads)],"ready":true}
+            """
+        return try! JSONDecoder().decode(SystemSample.self, from: Data(json.utf8))
+    }
     model.navigate(.tool(.status))
     try? await Task.sleep(for: .seconds(9))
     await capture(out + "estado.png", false, .tool(.status))

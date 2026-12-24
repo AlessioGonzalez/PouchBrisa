@@ -4,6 +4,10 @@ import SwiftUI
 
 struct StatusPage: View {
     let home: URL
+    #if DEBUG
+    /// Medidas inventadas para las capturas. Las reales enseñarían las apps de quien las hace.
+    static var example: ((Int) -> SystemSample)?
+    #endif
     private struct Point: Identifiable {
         let id: Int
         let cpu, down, up: Double
@@ -44,6 +48,20 @@ struct StatusPage: View {
 
     /// Runs while the page is on screen. The first reading has no rates, so it is not shown.
     private func watch() async {
+        #if DEBUG
+        if let example = Self.example {
+            disk = DiskSpace(total: 494_000_000_000, free: 162_000_000_000)
+            battery = Battery(charge: 82, cycles: 143, health: 94, plugged: false, charging: false)
+            for i in 0..<Self.length {
+                let value = example(i)
+                points.append(Point(id: i, cpu: value.cpu, down: value.down, up: value.up))
+                sample = value
+            }
+            health = MacHealth(
+                cpu: 24, pressure: 1, disk: disk, battery: battery, thermal: .nominal, uptime: 34 * 86_400)
+            return
+        }
+        #endif
         let sampler = StatusSampler()
         var tick = 0
         while !Task.isCancelled {
