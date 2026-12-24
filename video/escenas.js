@@ -1,8 +1,8 @@
-// Escenas del vídeo de PouchBrisa (16:9 y 9:16). Estructura tomada del vídeo v2 de Obsidian portable.
-// Todo se mueve con PF.on(t): cada fotograma depende solo del instante t (render determinista con PouchFrames).
-// Cifras y hechos salen de README.md y docs/informe.md. Las capturas usan archivos ficticios.
+// Escenas del vídeo de PouchBrisa (16:9 y 9:16). Debajo va el mundo 3D (planos/mundo-*.mp4, ver tres/);
+// encima, titulares, hojas de papel con capturas reales de la app y subtítulos palabra a palabra.
+// Cada fotograma depende solo del instante t. Los momentos clave (L.marcas) son palabras de la narración.
 (() => {
-  const L = window.LINEA;
+  const L = window.LINEA, K = L.marcas;
   const R = window.FORMATO === 'reel';
   const W = R ? 1080 : 1920, H = R ? 1920 : 1080;
   const E = Object.fromEntries(L.escenas.map(e => [e.id, e]));
@@ -11,343 +11,232 @@
   const raiz = document.getElementById('raiz');
   raiz.dataset.width = W; raiz.dataset.height = H;
   raiz.style.width = W + 'px'; raiz.style.height = H + 'px';
-  const actualizar = [];
-  const CAT = { cach: '#2A6FDB', reg: '#E0660C', diag: '#0E9A7E', inst: '#A8399C', acc: '#6fc2c6' };
+  raiz.classList.toggle('reel', R);
+  const escenas = [];
+  const COL = { cach: '#2459c4', reg: '#a84807', diag: '#0b6e54', inst: '#8c3394' };
 
-  // ---------- utilidades ----------
-  const nodo = html => { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; };
+  const nodo = h => { const d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstElementChild; };
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const miles = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  const px = (wide, reel) => (R ? reel : wide);
-  const caja = (x, y, w, h) => `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
-  const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9ñ.]/g, '').replace(/\.$/, '');
-  const aparece = (el, lt, t0, dur = 0.45, dy = 30) => {
-    const p = P(lt, t0, t0 + dur, 'salida');
-    el.style.opacity = p;
-    el.style.transform = `translateY(${(1 - p) * dy}px)`;
-    return p;
+  const px = (web, reel) => (R ? reel : web);
+  const caja = ([x, y, w, h]) => `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+  // entra llevada por el viento: desde la izquierda, con un leve giro
+  const vuela = (el, t, t0, giro = 0, d = .55, dx = 90) => {
+    const p = P(t, t0, t0 + d, 'rebote'), q = P(t, t0, t0 + d, 'salida');
+    el.style.opacity = C(P(t, t0, t0 + d * .35, 'lineal'));
+    el.style.translate = `${(1 - q) * -dx}px ${(1 - q) * 30}px`;
+    el.style.rotate = `${giro + (1 - p) * -5}deg`;
   };
-  const brota = (el, lt, t0, dur = 0.45) => {
-    const p = P(lt, t0, t0 + dur, 'rebote');
-    el.style.opacity = C(P(lt, t0, t0 + dur * 0.5, 'lineal'));
-    el.style.transform = `scale(${M(0.6, 1, p)})`;
-    return p;
+  const sube = (el, t, t0, d = .45) => { const p = P(t, t0, t0 + d, 'salida'); el.style.opacity = C(p * 1.5); el.style.translate = `0 ${(1 - p) * 46}px`; };
+
+  // Hoja con una captura: `vista` es el rectángulo [x, y, ancho] de la captura original que se ve.
+  // La cámara recorre las vistas; la imagen se escala desde 2000 px, así que no se ablanda.
+  const lamina = (id, src, marco, ancho = 2000, alto = 1360) =>
+    `<figure class="lamina" id="${id}" style="${caja(marco)}" data-w="${ancho}" data-h="${alto}"><div><img src="fuentes/${src}" alt=""></div></figure>`;
+  const mira = (lam, vista) => {
+    const hueco = lam.firstElementChild, img = hueco.firstElementChild, w = hueco.clientWidth, h = hueco.clientHeight;
+    const s = w / vista[2], iw = +lam.dataset.w * s, ih = +lam.dataset.h * s;
+    img.style.width = iw + 'px';
+    img.style.left = -C(vista[0] * s, 0, Math.max(0, iw - w)) + 'px';
+    img.style.top = -C(vista[1] * s, 0, Math.max(0, ih - h)) + 'px';
   };
-  const video = (src, inicio, css, clase = 'lleno') =>
-    `<video class="${clase}" src="${src}" data-start="${inicio.toFixed(3)}" muted playsinline preload="auto" style="${css}"></video>`;
-  const ventana = (src, inicio, x, y, w, h, id) =>
-    `<div class="ventana" id="${id}" style="${caja(x, y, w, h)}">${video(src, inicio, '', '')}</div>`;
-  // instante (en segundos de la escena e) de la palabra de la frase f cuyo texto es txt
-  const tx = (f, txt, e) => {
-    const w = PAL[f - 1].find(x => norm(x.w) === norm(txt));
-    if (!w) throw new Error('palabra no encontrada: ' + f + ' ' + txt);
-    return w.s - E[e].s;
+  const viaje = (claves, t) => {
+    let i = 0; while (i < claves.length - 2 && t > claves[i + 1][0]) i++;
+    const [t0, a] = claves[i], [t1, b] = claves[i + 1], p = P(t, t0, t1, 'suave');
+    return a.map((v, k) => M(v, b[k], p));
   };
-  const chip = (txt, color, extra = '', cls = '') =>
-    `<div class="chip ${cls}" style="${extra}">${color ? `<i style="background:${color};box-shadow:0 0 14px ${color}"></i>` : ''}${txt}</div>`;
+
+  const titular = (html, cls = '') => `<h2 class="titular ${cls}">${html}</h2>`;
 
   function escena(id, html, fn) {
     const e = E[id];
     const sec = nodo(`<section class="escena clip" id="esc-${id}" data-start="${e.s}" data-duration="${e.d}">${html}</section>`);
     raiz.appendChild(sec);
-    const q = s => sec.querySelector(s);
-    const qa = s => [...sec.querySelectorAll(s)];
-    actualizar.push({ e, sec, fn: fn(sec, q, qa) || (() => {}) });
+    const q = s => sec.querySelector(s), qa = s => [...sec.querySelectorAll(s)];
+    escenas.push({ e, sec, fn: fn(q, qa, e.s, e) });
   }
 
-  // columna de chips junto a una ventana: en 16:9 a la derecha, en 9:16 debajo en dos columnas
-  const colX = i => px(1420, 40 + (i % 2) * 510);
-  const colY = i => px(250 + i * 120, 960 + Math.floor(i / 2) * 110);
+  raiz.appendChild(nodo(`<video class="mundo" src="planos/mundo-${R ? 'reel' : 'web'}.mp4" data-start="0" data-media-start="0.0167" muted playsinline preload="auto"></video>`));
 
-  // ---------- fondo: manchas de color de las cuatro categorías que flotan despacio ----------
-  const fc = nodo(`<canvas id="fondo" width="${W}" height="${H}" style="width:${W}px;height:${H}px"></canvas>`);
-  raiz.prepend(fc);
-  const fctx = fc.getContext('2d');
-  const azar = PF.semilla(7);
-  const manchas = [CAT.cach, CAT.reg, CAT.diag, CAT.inst, CAT.acc].map((c, i) => ({ c, x: azar(), y: azar(), fx: 0.05 + azar() * 0.05, fy: 0.04 + azar() * 0.05, ph: i * 1.7 }));
-  const motas = Array.from({ length: 160 }, () => ({ x: azar(), y: azar(), s: 1 + azar() * 2.2, f: azar() * 6.28 }));
-  PF.on(t => {
-    fctx.fillStyle = '#080d0f';
-    fctx.fillRect(0, 0, W, H);
-    for (const m of manchas) {
-      const x = (0.5 + 0.42 * Math.sin(t * m.fx * 6.28 + m.ph) + (m.x - 0.5) * 0.4) * W;
-      const y = (0.5 + 0.42 * Math.cos(t * m.fy * 6.28 + m.ph) + (m.y - 0.5) * 0.4) * H;
-      const r = Math.max(W, H) * 0.42;
-      const g = fctx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, m.c + '30'); g.addColorStop(1, m.c + '00');
-      fctx.fillStyle = g; fctx.fillRect(0, 0, W, H);
-    }
-    for (const s of motas) {
-      fctx.globalAlpha = 0.12 + 0.2 * (0.5 + 0.5 * Math.sin(t * 1.2 + s.f));
-      fctx.fillStyle = '#cfe9ea';
-      fctx.fillRect(s.x * W, ((s.y + t * 0.004 * s.s) % 1) * H, s.s, s.s);
-    }
-    fctx.globalAlpha = 1;
-    const v = fctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
-    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.65)');
-    fctx.fillStyle = v; fctx.fillRect(0, 0, W, H);
+  // ---------- 1. gancho ----------
+  escena('gancho', titular('<span>Tu Mac</span><br><span>lo guarda</span><br><span>todo.</span>', 'grande'), (q, qa, s) => t => {
+    qa('.titular span').forEach((w, i) => sube(w, t, s + .15 + i * .28, .5));
   });
 
-  // ---------- 1. gancho: archivos olvidados sobre la app ----------
-  const OLV = [['previa-0001.cache', CAT.cach], ['Cuaderno-2.4.dmg', CAT.inst], ['sistema.log', CAT.reg], ['informe.ips', CAT.diag],
-    ['region-norte.tiles', CAT.cach], ['Editor-5.0.dmg', CAT.inst], ['lote-a.thumbs', CAT.cach], ['temporal-3318.part', CAT.cach]];
-  const posO = R ? [[60, 250], [560, 330], [80, 1130], [600, 1180], [40, 1000], [560, 1060], [300, 1250], [90, 380]]
-    : [[110, 150], [1380, 170], [150, 820], [1250, 760], [60, 480], [1500, 470], [620, 880], [900, 120]];
-  escena('gancho', `
-    ${video('planos/gancho.mp4', E.gancho.s, 'opacity:.55;filter:blur(2px)')}
-    <div class="velo"></div>
-    ${OLV.map(([n, c], i) => `<div class="flota o-f" style="left:${posO[i][0]}px;top:${posO[i][1]}px"><i style="background:${c}"></i>${n}</div>`).join('')}
-    <div class="abs centro titular" id="g-tit" style="top:${px(350, 640)}px;font-size:${px(138, 124)}px;padding:0 ${px(180, 50)}px">
-      ${PAL[0].map((w, i) => `<span class="palabra ${i >= 3 ? 'acc' : ''}">${esc(w.w)}${i < PAL[0].length - 1 ? ' ' : ''}</span>`).join('')}
-    </div>
-  `, (sec, q, qa) => {
-    const ws = qa('#g-tit .palabra'), fl = qa('.o-f'), v = q('video');
-    return (lt, t) => {
-      ws.forEach((w, i) => aparece(w, t, PAL[0][i].s - 0.06, 0.32, 36));
-      fl.forEach((f, i) => {
-        const p = aparece(f, lt, 0.2 + i * 0.12, 0.4, 20);
-        f.style.opacity = p * 0.85;
-        f.style.transform += ` translateY(${Math.sin(lt * 1.1 + i) * 8}px)`;
+  // ---------- 2. marca ----------
+  escena('marca', `<div class="firma"><img src="../docs/web/logo.svg" alt=""><b>PouchBrisa</b></div>
+    ${titular('Tú marcas<br>cuáles se van.', 'media bajo')}`, (q, qa, s) => t => {
+    vuela(q('.firma'), t, s + .15); sube(q('.titular'), t, K.marcas2 - .35);
+  });
+
+  // ---------- 3. analizar: las cuatro carpetas son 3D ----------
+  escena('analizar', `${titular('Pulsa Analizar.')}<p class="nota" id="a-n">Mira en cuatro carpetas. Instaladores viene desactivada.</p>`, (q, qa, s) => t => {
+    sube(q('.titular'), t, K.analizar - .25); sube(q('#a-n'), t, K.carpetas[1]);
+  });
+
+  // ---------- 4. anillo ----------
+  const M4 = px([330, 300, 1260, 620], [60, 540, 960, 680]);
+  escena('anillo', `${titular('Más de 30 días<br>sin cambios.')}${lamina('an', 'PouchBrisa.png', M4)}`, (q, qa, s, e) => {
+    const vistas = R
+      ? [[s, [430, 170, 800]], [K.anillo - .4, [440, 190, 780]], [K.anillo + .7, [1200, 170, 780]]]
+      : [[s, [360, 0, 1640]], [K.anillo - .4, [430, 130, 1570]], [s + e.d, [470, 190, 1500]]];
+    return t => { sube(q('.titular'), t, s + .2); vuela(q('#an'), t, s + .1, -.8); mira(q('#an'), viaje(vistas, t)); };
+  });
+
+  // ---------- 5. lista ----------
+  const M5 = px([330, 300, 1260, 620], [50, 480, 980, 740]);
+  escena('lista', `${titular('Archivo por archivo.')}${lamina('li', 'PouchBrisa-archivos.png', M5)}`, (q, qa, s, e) => {
+    const vistas = R
+      ? [[s, [440, 180, 1080]], [K.categoria, [450, 260, 1040]], [K.tamano + .5, [890, 260, 1100]], [s + e.d, [900, 310, 1090]]]
+      : [[s, [360, 20, 1640]], [K.categoria, [400, 240, 1600]], [s + e.d, [430, 330, 1560]]];
+    return t => { sube(q('.titular'), t, s + .2); vuela(q('#li'), t, s + .1, .7); mira(q('#li'), viaje(vistas, t)); };
+  });
+
+  // ---------- 6. marcar: hojas como las de la web y el pie real de la app ----------
+  const HOJAS = [['miniaturas.cache', 'Caché', COL.cach, '86,4 MB, hace 71 días', 1], ['Editor-2.1.dmg', 'Instalador', COL.inst, '212,0 MB, hace 140 días', 1],
+    ['sincroniza.log', 'Registro', COL.reg, '4,2 MB, hace 45 días', 0], ['Visor_2026-10-02.crash', 'Diagnóstico', COL.diag, '0,3 MB, hace 82 días', 0]];
+  const hojaPos = i => px([150 + i * 415, 300, 385, 220], [60 + (i % 2) * 495, 500 + Math.floor(i / 2) * 265, 465, 240]);
+  const PIE = px([330, 640, 1260, 145], [50, 1050, 980, 200]);
+  escena('marcar', `${titular('Solo lo que<br class="r"> marcas.')}
+    ${HOJAS.map(([n, c, col, d]) => `<div class="ficha"><b>${n}</b><span><i style="background:${col}"></i>${c}</span><span>${d}</span><em></em></div>`).join('')}
+    ${lamina('pie', 'PouchBrisa-archivos.png', PIE)}`, (q, qa, s) => {
+    const fichas = qa('.ficha');
+    fichas.forEach((f, i) => { f.style.cssText += caja(hojaPos(i)); });
+    return t => {
+      sube(q('.titular'), t, s + .2);
+      fichas.forEach((f, i) => {
+        vuela(f, t, s + .1 + i * .08, 0);
+        const toca = [K.marcas, K.marcas + .35][i];
+        f.classList.toggle('si', !!HOJAS[i][4] && t >= toca);
+        if (HOJAS[i][4] && t >= toca) f.style.scale = M(.95, 1, P(t, toca, toca + .3, 'rebote')); else f.style.scale = 1;
       });
-      v.style.transform = `scale(${M(1.0, 1.08, P(lt, 0, E.gancho.d, 'lineal'))})`;
+      vuela(q('#pie'), t, K.total - .5);
+      mira(q('#pie'), viaje([[K.total - .5, px([430, 1210, 1570], [430, 1210, 820])], [K.total + 1, px([440, 1212, 1550], [432, 1212, 790])]], t));
     };
   });
 
-  // ---------- 2. PouchBrisa ----------
-  escena('marca', `
-    <div class="abs fila" style="left:0;right:0;top:${px(210, 520)}px;flex-direction:column;gap:34px">
-      <div class="logo" id="m-logo"><img src="fuentes/Icon.png"></div>
-      <div class="titular" id="m-nom" style="font-size:${px(150, 130)}px">PouchBrisa</div>
-    </div>
-    <div class="abs centro titular" id="m-fr" style="top:${px(700, 1010)}px;font-size:${px(66, 62)}px;font-weight:700;padding:0 ${px(220, 60)}px">
-      ${PAL[1].slice(1).map(w => `<span class="palabra">${esc(w.w)} </span>`).join('')}
-    </div>
-  `, (sec, q, qa) => {
-    const ws = qa('#m-fr .palabra');
-    return (lt, t) => {
-      brota(q('#m-logo'), lt, 0.05, 0.6);
-      aparece(q('#m-nom'), lt, tx(2, PAL[1][0].w, 'marca') - 0.05, 0.5, 30);
-      ws.forEach((w, i) => aparece(w, t, PAL[1][i + 1].s - 0.05, 0.3, 24));
+  // ---------- 7. confirmar ----------
+  const M7 = px([510, 330, 900, 560], [70, 500, 940, 620]);
+  escena('confirmar', `${titular('Antes de mover,<br>te pregunta.')}
+    <div class="aviso" style="${caja(M7)}"><h3>¿Enviar 4 archivos a la Papelera?</h3><p>Se enviarán 4 archivos (88,78 MB). Puedes recuperarlos desde la Papelera de Finder mientras no la vacíes.</p>
+      <div><span class="b">Cancelar</span><span class="b si">Enviar a la Papelera</span></div></div>`, (q, qa, s) => t => {
+    sube(q('.titular'), t, s + .2); vuela(q('.aviso'), t, K.papelera - .45);
+    q('.aviso .si').style.scale = 1 + .08 * Math.sin(C((t - K.confirmar) / .35) * Math.PI);
+  });
+
+  // ---------- 8. papelera: Kibi sopla y las hojas vuelan a la papelera verde ----------
+  escena('papelera', `${titular('Nunca<br class="r"> la vacía.', 'centro')}<p class="nota centro" id="pa-n">Lo que mueves se puede recuperar hasta que la vacíes tú.</p>`, (q, qa, s) => t => {
+    sube(q('.titular'), t, K.nunca - .2); sube(q('#pa-n'), t, K.recuperar - .3);
+  });
+
+  // ---------- 9. comprueba ----------
+  const PASOS = [['1', 'Mueve', 'Solo lo marcado.'], ['2', 'Comprueba', '¿Es el mismo archivo?'], ['3', 'Si no lo es', 'Lo devuelve sin pisar nada.']];
+  escena('comprueba', `${titular('Comprueba<br class="r"> después.')}
+    <ol class="pasos">${PASOS.map(([n, b, d]) => `<li><i>${n}</i><div><b>${b}</b><span>${d}</span></div></li>`).join('')}</ol>`, (q, qa, s) => t => {
+    sube(q('.titular'), t, s + .2);
+    [s + .35, K.comprueba - .2, K.ocupo - .15].forEach((t0, i) => vuela(qa('.pasos li')[i], t, t0));
+  });
+
+  // ---------- 10. lo que no toca: hojas clavadas que el viento mece y no se lleva ----------
+  const NO = [['Enlaces', K.enlaces, COL.cach], ['Bloqueados', K.bloqueados, COL.reg], ['Ocultos', K.ocultos, COL.diag], ['De otro usuario', K.usuario, COL.inst]];
+  escena('quieto', `${titular('Aunque sople,<br>esto se queda.')}
+    ${NO.map(([n, , c]) => `<div class="clavada" style="--c:${c}"><em></em><b>${n}</b><i></i><i></i><i></i></div>`).join('')}`, (q, qa, s) => {
+    const cl = qa('.clavada');
+    cl.forEach((c, i) => { c.style.cssText += caja(px([215 + i * 400, 340, 345, 420], [70 + (i % 2) * 485, 500 + Math.floor(i / 2) * 360, 455, 330])); });
+    return t => {
+      sube(q('.titular'), t, s + .2);
+      cl.forEach((c, i) => vuela(c, t, NO[i][1] - .3, Math.sin(t * 5 + i * 2) * 1.6 + Math.sin(t * 2.3 + i) * 1.1));
     };
   });
 
-  // ---------- 3. analizar y categorías ----------
-  const vw = px([100, 90, 1260, 857], [40, 200, 1000, 680]);
-  const CATS3 = [['Cachés de apps', CAT.cach, 'cachés'], ['Registros', CAT.reg, 'registros'], ['Diagnósticos', CAT.diag, 'diagnósticos'], ['Instaladores', CAT.inst, 'instaladores']];
-  escena('analizar', `
-    ${ventana('planos/resumen.mp4', E.analizar.s, ...vw, 'a-v')}
-    ${chip('Analizar  ⌘R', CAT.acc, `left:${px(1420, 40)}px;top:${px(130, 910)}px`, 'abs grande').replace('class="chip', 'id="a-btn" class="chip')}
-    ${CATS3.map(([n, c], i) => chip(n, c, `left:${colX(i)}px;top:${colY(i) + px(0, 40)}px`, 'abs a-c')).join('')}
-  `, (sec, q, qa) => {
-    const e = 'analizar';
-    return (lt) => {
-      aparece(q('#a-v'), lt, 0, 0.5, 40);
-      aparece(q('#a-btn'), lt, tx(3, 'Analizar', e) - 0.1, 0.4, 18);
-      qa('.a-c').forEach((c, i) => brota(c, lt, tx(3, CATS3[i][2], e) - 0.1, 0.4));
-    };
+  // ---------- 11. velocidad ----------
+  escena('velocidad', `${titular('300.000 archivos<br>de prueba.')}
+    <div class="cifra" style="${caja(px([330, 390, 570, 400], [130, 600, 820, 310]))}"><b>39 ms</b><span>buscar</span></div>
+    <div class="cifra" style="${caja(px([1020, 390, 570, 400], [130, 950, 820, 310]))}"><b>209 ms</b><span>ordenar por nombre</span></div>
+    <p class="nota centro pie">Mediana de tres repeticiones. Depende del equipo.</p>`, (q, qa, s) => t => {
+    sube(q('.titular'), t, s + .2);
+    const c = qa('.cifra'); vuela(c[0], t, K.buscar - .2, -1.2); vuela(c[1], t, K.ms209 - .9, 1.2);
+    c[0].firstElementChild.textContent = Math.round(39 * P(t, K.buscar - .2, K.ms39 + .1, 'salida')) + ' ms';
+    c[1].firstElementChild.textContent = Math.round(209 * P(t, K.ms209 - .9, K.ms209 + .1, 'salida')) + ' ms';
+    sube(q('.pie'), t, K.ms39);
   });
 
-  // ---------- 4. el anillo ----------
-  const va = px([90, 90, 1300, 731], [40, 250, 1000, 563]);
-  const REP = [['Cachés', CAT.cach, '50 %'], ['Registros', CAT.reg, '5 %'], ['Diagnósticos', CAT.diag, '4 %'], ['Instaladores', CAT.inst, '41 %']];
-  escena('anillo', `
-    ${ventana('planos/anillo.mp4', E.anillo.s, ...va, 'r-v')}
-    ${REP.map(([n, c, p], i) => chip(`${n} <span class="mute">${p}</span>`, c, `left:${colX(i)}px;top:${colY(i) + px(30, -90)}px`, 'abs r-c')).join('')}
-  `, (sec, q, qa) => {
-    const e = 'anillo';
-    return (lt) => {
-      aparece(q('#r-v'), lt, 0, 0.5, 40);
-      qa('.r-c').forEach((c, i) => aparece(c, lt, tx(4, 'anillo', e) + 0.5 + i * 0.35, 0.4, 20));
-    };
+  // ---------- 12. apariencia ----------
+  escena('apariencia', `${titular('A tu manera.')}
+    ${lamina('a1', 'ajustes-apariencia-oscuro.png', px([150, 260, 560, 650], [60, 430, 600, 660]), 972, 1072)}
+    ${lamina('a2', 'fondo-degradado-violeta.png', px([760, 250, 1010, 620], [330, 800, 700, 430]))}
+    ${lamina('a3', 'fondo-paisaje-ambar-oscuro.png', px([880, 430, 910, 530], [60, 930, 740, 420]))}`, (q, qa, s) => t => {
+    sube(q('.titular'), t, s + .2);
+    vuela(q('#a1'), t, s + .1, -2.2); vuela(q('#a2'), t, K.fondo - .35, 1.8); vuela(q('#a3'), t, K.brillo - .35, -1);
+    mira(q('#a1'), [0, 110, 972]); mira(q('#a2'), [360, 0, 1640]); mira(q('#a3'), [360, 0, 1640]);
   });
 
-  // ---------- 5. la lista ----------
-  escena('lista', `
-    ${ventana('planos/lista.mp4', E.lista.s, ...vw, 'l-v')}
-    ${chip('Categoría', CAT.cach, `left:${colX(0)}px;top:${colY(0) + px(40, 0)}px`, 'abs l-c')}
-    ${chip('Barra de tamaño', CAT.inst, `left:${colX(1)}px;top:${colY(1) + px(40, 0)}px`, 'abs l-c')}
-    ${chip('Fecha', CAT.reg, `left:${colX(2)}px;top:${colY(2) + px(40, 0)}px`, 'abs l-c')}
-  `, (sec, q, qa) => {
-    const e = 'lista', K = ['categoría', 'barra', 'fecha'];
-    return (lt) => {
-      aparece(q('#l-v'), lt, 0, 0.5, 40);
-      qa('.l-c').forEach((c, i) => brota(c, lt, tx(5, K[i], e) - 0.1, 0.4));
-    };
+  // ---------- 13. privacidad ----------
+  const M13 = px([150, 300, 1150, 610], [50, 450, 980, 640]);
+  escena('privacidad', `${titular('Nada sale<br class="r"> de tu Mac.')}${lamina('ac', 'estado-actividad.png', M13)}
+    <div class="sellos" style="${px('left:1345px;top:270px;width:440px', 'left:430px;top:1140px;width:580px')}"><span>Sin red</span><span>Sin telemetría</span></div>`, (q, qa, s, e) => t => {
+    sube(q('.titular'), t, s + .2); vuela(q('#ac'), t, s + .1, -.7);
+    mira(q('#ac'), viaje([[s, px([360, 0, 1640], [420, 0, 1400])], [s + e.d, px([390, 60, 1600], [430, 80, 1340])]], t));
+    const sp = qa('.sellos span'); vuela(sp[0], t, K.red - .2, -3); vuela(sp[1], t, K.telemetria - .2, 2);
   });
 
-  // ---------- 6. marcar y confirmar ----------
-  escena('marcar', `
-    ${ventana('planos/marcar.mp4', E.marcar.s, ...vw, 'm-v')}
-    ${chip('Solo lo que marcas', CAT.diag, `left:${colX(0)}px;top:${colY(0) + px(10, -20)}px`, 'abs mk-c')}
-    ${chip('Total al momento', CAT.acc, `left:${colX(1)}px;top:${colY(1) + px(10, -20)}px`, 'abs mk-c')}
-    ${chip('A la Papelera…', '', `left:${colX(2)}px;top:${colY(2) + px(40, 40)}px`, 'abs mk-c rojo grande')}
-    ${chip('Confirmas recuento y tamaño', CAT.reg, `left:${colX(3)}px;top:${colY(3) + px(60, 40)}px;${R ? 'font-size:26px' : ''}`, 'abs mk-c')}
-  `, (sec, q, qa) => {
-    const e = 'marcar', T = [tx(6, 'reconoces', e), tx(6, 'momento', e) - 0.4, tx(7, 'Papelera', e), tx(7, 'confirmar', e)];
-    return (lt) => {
-      aparece(q('#m-v'), lt, 0, 0.5, 40);
-      qa('.mk-c').forEach((c, i) => brota(c, lt, T[i] - 0.1, 0.4));
-    };
+  // ---------- 14. beta ----------
+  escena('beta', `${titular('Beta de<br class="r"> código abierto.', 'centro')}
+    <div class="chips" style="top:${px(290, 560)}px"><span>Licencia MIT</span><span>Apple Silicon e Intel</span><span>macOS 14 o posterior</span><span>Versión 0.3.1</span></div>`, (q, qa, s) => t => {
+    sube(q('.titular'), t, s + .15);
+    qa('.chips span').forEach((c, i) => vuela(c, t, [K.mit - .2, K.silicon - .2, K.silicon + .15, K.silicon + .4][i], i % 2 ? 1.5 : -1.5));
   });
 
-  // ---------- 7. la Papelera ----------
-  escena('papelera', `
-    ${ventana('planos/papelera.mp4', E.papelera.s, ...va, 'p-v')}
-    ${chip('Nada se borra', CAT.diag, `left:${colX(0)}px;top:${colY(0) + px(30, -90)}px`, 'abs p-c')}
-    ${chip('Se recupera desde la Papelera', CAT.acc, `left:${px(1420, 40)}px;top:${px(380, 900)}px;${px(' width:440px;white-space:normal;font-size:28px', '')}`, 'abs p-c')}
-    ${chip('Hasta que la vacíes', CAT.reg, `left:${px(1420, 40)}px;top:${px(540, 1010)}px`, 'abs p-c')}
-  `, (sec, q, qa) => {
-    const e = 'papelera', T = [tx(8, 'Nada', e) - 0.1, tx(8, 'recuperarlo', e) - 0.1, tx(8, 'vacíes', e) - 0.9];
-    return (lt) => {
-      aparece(q('#p-v'), lt, 0, 0.5, 40);
-      qa('.p-c').forEach((c, i) => brota(c, lt, T[i], 0.4));
-    };
-  });
-
-  // ---------- 8. seguridad ----------
-  const PASOS = [['1 · MUEVE', 'A la Papelera', 'Solo lo que marcaste.'], ['2 · COMPRUEBA', '¿Es el mismo archivo?', 'Se compara con el analizado.'],
-    ['3 · SI NO COINCIDE', 'Lo devuelve a su sitio', 'Sin pisar nada.']];
-  const NOT = ['Enlaces', 'Bloqueados', 'Ocultos', 'De otro usuario'];
-  const pasoX = i => px(110 + i * 590, 140), pasoY = i => px(230, 170 + i * 250);
-  escena('seguridad', `
-    ${PASOS.map(([a, b, c], i) => `<div class="abs tarjeta paso s-p" style="left:${pasoX(i)}px;top:${pasoY(i)}px;${R ? 'width:800px' : ''}">
-      <small>${a}</small><b>${b}</b><span>${c}</span></div>`).join('')}
-    ${R ? '' : [0, 1].map(i => `<div class="abs flecha s-f" style="left:${pasoX(i) + 530}px;top:${pasoY(i) + 70}px">→</div>`).join('')}
-    <div class="abs centro mute" id="s-no" style="top:${px(620, 960)}px;font-size:${px(40, 44)}px;font-weight:650;letter-spacing:.1em;text-transform:uppercase">No toca</div>
-    <div class="abs fila" id="s-nots" style="left:${px(160, 40)}px;right:${px(160, 40)}px;top:${px(710, 1040)}px;gap:22px">
-      ${NOT.map(n => chip(n, CAT.reg, 'font-size:34px', 's-n')).join('')}</div>
-  `, (sec, q, qa) => {
-    const e = 'seguridad', T = [tx(9, 'moverlo', e) - 0.3, tx(9, 'mismo', e) - 0.7, tx(9, 'ocupó', e) - 0.2];
-    const K = ['enlaces', 'bloqueados', 'ocultos', 'usuario'];
-    return (lt) => {
-      qa('.s-p').forEach((c, i) => aparece(c, lt, T[i], 0.5, 30));
-      qa('.s-f').forEach((c, i) => aparece(c, lt, T[i + 1] - 0.1, 0.4, 0));
-      aparece(q('#s-no'), lt, tx(10, 'toca', e) - 0.4, 0.4, 16);
-      qa('.s-n').forEach((c, i) => brota(c, lt, tx(10, K[i], e) - 0.15, 0.4));
-    };
-  });
-
-  // ---------- 9. velocidad ----------
-  const CIF = [['300.000', 'archivos de prueba', 300000, 'trescientos'], ['39 ms', 'buscar', 39, '39'], ['209 ms', 'ordenar por nombre', 209, '209']];
-  const cifX = i => px(130 + i * 580, 140), cifY = i => px(400, 220 + i * 330);
-  escena('velocidad', `
-    <div class="abs centro mute" style="top:${px(150, 120)}px;font-size:${px(44, 48)}px;font-weight:650;letter-spacing:.1em;text-transform:uppercase">Con 300.000 archivos</div>
-    ${CIF.map((c, i) => `<div class="abs cifra v-c" style="left:${cifX(i)}px;top:${cifY(i)}px;width:${px(520, 800)}px">
-      <b>${i === 0 ? '0' : c[0]}</b><span>${c[1]}</span></div>`).join('')}
-  `, (sec, q, qa) => {
-    const e = 'velocidad', T = [tx(11, '300.000', e), tx(11, '39', e), tx(11, '209', e)];
-    return (lt) => {
-      qa('.v-c').forEach((c, i) => brota(c, lt, T[i] - 0.1, 0.45));
-      const b = qa('.v-c b');
-      b[0].textContent = miles(300000 * P(lt, T[0], T[0] + 1.0, 'salida'));
-      b[1].textContent = Math.round(39 * P(lt, T[1], T[1] + 0.6, 'salida')) + ' ms';
-      b[2].textContent = Math.round(209 * P(lt, T[2], T[2] + 0.8, 'salida')) + ' ms';
-    };
-  });
-
-  // ---------- 10. Apariencia ----------
-  const ap = px([[90, 90, 600, 593], [740, 90, 560, 381], [1330, 90, 560, 381]], [[40, 230, 480, 474], [560, 230, 480, 326], [560, 580, 480, 326]]);
-  const APA = [['Tema', CAT.acc, 'tema'], ['Fondo', CAT.inst, 'fondo'], ['Brillo de color', CAT.reg, 'brillo'], ['Densidad', CAT.diag, 'densidad']];
-  escena('apariencia', `
-    ${ventana('planos/ajustes.mp4', E.apariencia.s, ...ap[0], 'ap-1')}
-    ${ventana('planos/degradado.mp4', E.apariencia.s, ...ap[1], 'ap-2')}
-    ${ventana('planos/ambar.mp4', E.apariencia.s, ...ap[2], 'ap-3')}
-    <div class="abs fila" id="ap-ch" style="left:${px(740, 40)}px;width:${px(1150, 1000)}px;top:${px(550, 990)}px;justify-content:flex-start;gap:18px">
-      ${APA.map(([n, c]) => chip(n, c, '', 'ap-c')).join('')}</div>
-  `, (sec, q, qa) => {
-    const e = 'apariencia';
-    return (lt) => {
-      aparece(q('#ap-1'), lt, 0, 0.5, 40);
-      aparece(q('#ap-2'), lt, tx(12, 'fondo', e) - 0.6, 0.5, 40);
-      aparece(q('#ap-3'), lt, tx(12, 'brillo', e) - 0.6, 0.5, 40);
-      qa('.ap-c').forEach((c, i) => brota(c, lt, tx(12, APA[i][2], e) - 0.1, 0.4));
-    };
-  });
-
-  // ---------- 11. privacidad ----------
-  const vp = px([80, 90, 1100, 748], [40, 230, 1000, 680]);
-  escena('privacidad', `
-    ${ventana('planos/actividad.mp4', E.privacidad.s, ...vp, 'pv-v')}
-    ${chip('Todo en tu Mac', CAT.acc, `left:${colX(0)}px;top:${px(250, 960)}px`, 'abs pv-c')}
-    ${chip('Sin red', CAT.diag, `left:${px(1280, 40)}px;top:${px(400, 1070)}px`, 'abs pv-c')}
-    ${chip('Sin telemetría', CAT.diag, `left:${px(1280, 40)}px;top:${px(550, 1180)}px`, 'abs pv-c')}
-    ${chip('Sin nombres ni rutas', CAT.reg, `left:${px(1280, 40)}px;top:${px(700, 1290)}px;${R ? 'font-size:28px' : 'font-size:28px'}`, 'abs pv-c')}
-  `, (sec, q, qa) => {
-    const e = 'privacidad', T = [tx(13, 'Mac', e), tx(13, 'red', e), tx(13, 'telemetría', e), tx(13, 'telemetría', e) + 0.5];
-    return (lt) => {
-      aparece(q('#pv-v'), lt, 0, 0.5, 40);
-      qa('.pv-c').forEach((c, i) => brota(c, lt, T[i] - 0.1, 0.4));
-    };
-  });
-
-  // ---------- 12. final ----------
-  escena('final', `
-    ${video('planos/final.mp4', E.final.s, 'opacity:.2;filter:blur(3px)')}
-    <div class="velo"></div>
-    <div class="abs fila" style="left:0;right:0;top:${px(110, 330)}px;flex-direction:column;gap:26px">
-      <div class="logo" id="f-logo"><img src="fuentes/Icon.png"></div>
-      <div class="titular" id="f-nom" style="font-size:${px(120, 104)}px">PouchBrisa</div>
-      <div id="f-tag" style="font-size:${px(52, 46)}px;font-weight:650;text-align:center">Limpia tu Mac. <span class="acc">Tú decides.</span></div>
-    </div>
-    <div class="abs fila" id="f-chips" style="left:${px(240, 40)}px;right:${px(240, 40)}px;top:${px(640, 1020)}px;gap:16px">
-      ${chip('Código abierto · MIT', CAT.acc, 'font-size:28px')}${chip('Apple Silicon e Intel', CAT.cach, 'font-size:28px')}
-      ${chip('macOS 14 o posterior', CAT.diag, 'font-size:28px')}${chip('Beta 0.3.0', CAT.reg, 'font-size:28px')}</div>
-    <div class="abs centro titular" id="f-gh" style="top:${px(800, 1250)}px;font-size:${px(64, 58)}px">Descárgala en <span class="acc">GitHub</span></div>
-    <div class="abs" id="f-negro" style="inset:0;background:#000;opacity:0"></div>
-  `, (sec, q) => (lt, t, d) => {
-    const e = 'final';
-    brota(q('#f-logo'), lt, 0.1, 0.6);
-    aparece(q('#f-nom'), lt, 0.3, 0.6, 30);
-    aparece(q('#f-tag'), lt, 0.8, 0.6, 24);
-    [...q('#f-chips').children].forEach((ch, i) => aparece(ch, lt, tx(14, 'código', e) + i * 0.5, 0.45, 18));
-    aparece(q('#f-gh'), lt, tx(15, 'Descárgala', e) - 0.1, 0.5, 24);
-    q('#f-negro').style.opacity = P(lt, d - 0.9, d, 'lineal');
+  // ---------- 15. final ----------
+  escena('final', `<div class="firma"><img src="../docs/web/logo.svg" alt=""><b>PouchBrisa</b></div>
+    ${titular('Limpia tu Mac.<br>Solo lo que<br class="r"> tú marques.', 'media bajo')}
+    <div class="boton">Descárgala en GitHub</div>
+    <p class="voz">Narración: voz clonada con permiso.</p>`, (q, qa, s) => t => {
+    vuela(q('.firma'), t, s + .15); sube(q('.titular'), t, K.limpia - .2);
+    sube(q('.boton'), t, K.limpia + 1.2); sube(q('.voz'), t, s + .9);
   });
 
   // ---------- subtítulos palabra a palabra ----------
-  const subs = nodo('<div id="subs"></div>');
-  Object.assign(subs.style, R ? { left: '60px', right: '60px', top: '1470px', fontSize: '78px' }
-    : { left: '140px', right: '140px', bottom: '40px', fontSize: '56px' });
+  const subs = nodo('<div id="subs"><p></p></div>');
   raiz.appendChild(subs);
-  const SIN_SUBS = new Set([0, 1, 14]);   // esas frases ya salen como titular
-  const maxW = R ? 4 : 7;
+  const maxLetras = R ? 27 : 52;
   const grupos = [];
-  PAL.forEach((ws, fi) => {
-    if (SIN_SUBS.has(fi)) return;
-    let g = [];
+  PAL.forEach(ws => {
+    let g = [], n = 0;
     ws.forEach((w, i) => {
-      g.push(w);
-      if (g.length >= maxW || /[.,:;?]$/.test(w.w) && g.length >= 2 || i === ws.length - 1) { grupos.push(g); g = []; }
+      g.push(w); n += w.w.length + 1;
+      const sig = ws[i + 1];
+      const queda = ws.length - i - 1;
+      if (!sig || (n + sig.w.length > maxLetras && !(queda === 1 && n + sig.w.length < maxLetras + 7)) || /[.:;?]$/.test(w.w) || (/,$/.test(w.w) && n > maxLetras * .5)) { grupos.push(g); g = []; n = 0; }
     });
   });
   grupos.forEach((g, i) => {
     g.ini = g[0].s - 0.1;
     const sig = grupos[i + 1];
-    g.fin = sig ? Math.min(sig[0].s - 0.1, g[g.length - 1].e + 0.5) : g[g.length - 1].e + 0.5;
+    g.fin = sig ? Math.min(sig[0].s - 0.1, g[g.length - 1].e + 0.6) : g[g.length - 1].e + 0.6;
   });
 
-  // ---------- reloj común: transiciones de escena y subtítulos ----------
+  let pintado = '';
   PF.on(t => {
-    for (const { e, sec, fn } of actualizar) {
+    for (const { e, sec, fn } of escenas) {
       if (t < e.s || t >= e.s + e.d) continue;
-      const lt = t - e.s;
-      const entra = P(lt, 0, 0.3, 'salida'), sale = P(lt, e.d - 0.25, e.d, 'entrada');
-      sec.style.opacity = e.id === 'gancho' ? 1 - sale : entra * (1 - sale);
-      sec.style.transform = `scale(${M(1.03, 1, entra) * M(1, 0.985, sale)})`;
-      fn(lt, t, e.d);
+      // Cada plano se va soplado hacia la derecha antes del corte.
+      const sale = e.id === 'final' ? 0 : P(t, e.s + e.d - .3, e.s + e.d, 'entrada');
+      sec.style.opacity = 1 - sale;
+      sec.style.transform = `translateX(${sale * W * .14}px) skewX(${sale * -5}deg)`;
+      fn(t);
     }
     const g = grupos.find(g => t >= g.ini && t < g.fin);
-    if (!g) { subs.innerHTML = ''; return; }
-    subs.innerHTML = g.map(w => {
-      const color = t >= w.s && t < w.e + 0.05 ? 'var(--acc)' : t >= w.s ? 'var(--ink)' : 'rgba(242,246,247,.4)';
-      return `<span class="w" style="color:${color}">${esc(w.w)}</span>`;
-    }).join(' ');
-    subs.style.opacity = P(t, g.ini, g.ini + 0.1) * (1 - P(t, g.fin - 0.1, g.fin));
+    const html = g ? g.map(w => {
+      const viva = t >= w.s && t < (g[g.indexOf(w) + 1]?.s ?? w.e + .25);
+      return `<span class="${viva ? 'ya' : t >= w.s ? 'dicha' : ''}">${esc(w.w)}</span>`;
+    }).join(' ') : '';
+    if (html !== pintado) { subs.firstElementChild.innerHTML = html; pintado = html; }
+    subs.style.display = g ? '' : 'none';
   });
 
   // ---------- audio ----------
   const audio = (src, attrs) => raiz.appendChild(nodo(`<audio src="${src}" ${attrs}></audio>`));
-  audio('audio/musica.wav', `data-start="0" data-duration="${L.total}" data-volume="0.5" data-fade-out="1.2" data-duck="voz"`);
-  audio('audio/efectos.wav', `data-start="0" data-duration="${L.total}" data-volume="0.5"`);
+  audio('audio/musica.wav', `data-start="0" data-duration="${L.total}" data-volume="0.6" data-duck="voz"`);
+  audio('audio/efectos.wav', `data-start="0" data-duration="${L.total}" data-volume="0.55"`);
   L.frases.forEach(f => audio(f.src, `data-start="${f.s}" data-group="voz" data-volume="1"`));
 })();
