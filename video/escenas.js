@@ -236,7 +236,7 @@
 
   // ---------- audio ----------
   const audio = (src, attrs) => raiz.appendChild(nodo(`<audio src="${src}" ${attrs}></audio>`));
-  audio('audio/musica.wav', `data-start="0" data-duration="${L.total}" data-volume="0.45" data-duck="voz"`);
+  audio('audio/musica.wav', `data-start="0" data-duration="${L.total}" data-volume="0.6" data-duck="voz"`);
   audio('audio/efectos.wav', `data-start="0" data-duration="${L.total}" data-volume="0.55"`);
   L.frases.forEach(f => audio(f.src, `data-start="${f.s}" data-group="voz" data-volume="1"`));
 })();

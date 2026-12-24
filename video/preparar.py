@@ -203,16 +203,25 @@ def sumar(dest: np.ndarray, x: np.ndarray, t: float, gan: float = 1.0, pan: floa
     dest[i:i + len(x), 1] += x * gan * der * 1.414
 
 
-def pad(frecs: list[float], d: float) -> np.ndarray:
+def cruzar(dest: np.ndarray, x: np.ndarray, t: float, gan: float, de: float, a: float) -> None:
+    """Suma un sonido que cruza el estéreo de un lado a otro, como la ráfaga en la imagen."""
+    i = int(max(0.0, t) * SR)
+    x = x[: max(0, len(dest) - i)]
+    pan = np.linspace(de, a, len(x))
+    dest[i:i + len(x), 0] += x * gan * np.sqrt(1 - pan)
+    dest[i:i + len(x), 1] += x * gan * np.sqrt(1 + pan)
+
+
+def pad(frecs: list[float], d: float, coro: tuple = (-0.12, 0.0, 0.11), fase: float = 0.0) -> np.ndarray:
     n = int(d * SR)
     tt = np.arange(n) / SR
     x = np.zeros(n)
     for f in frecs:
-        for det in (-0.12, 0.0, 0.11):  # coro: tres osciladores desafinados
+        for det in coro:  # coro: tres osciladores desafinados
             ff = f * 2 ** (det / 12)
             x += np.sin(2 * np.pi * ff * tt) + 0.35 * np.sin(4 * np.pi * ff * tt) + 0.12 * np.sin(6 * np.pi * ff * tt)
     x /= len(frecs) * 3
-    return x * env_adsr(n, 0.9, 0.9) * (0.85 + 0.15 * np.sin(2 * np.pi * 0.2 * tt))
+    return x * env_adsr(n, 0.9, 0.9) * (0.85 + 0.15 * np.sin(2 * np.pi * 0.2 * tt + fase))
 
 
 def pulsado(f: float, d: float = 0.45, brillo: float = 1.0) -> np.ndarray:
@@ -225,7 +234,8 @@ def pulsado(f: float, d: float = 0.45, brillo: float = 1.0) -> np.ndarray:
 def bajo(f: float, d: float) -> np.ndarray:
     n = int(d * SR)
     tt = np.arange(n) / SR
-    return (np.sin(2 * np.pi * f * tt) + 0.2 * np.sin(4 * np.pi * f * tt)) * env_adsr(n, 0.01, 0.12) * np.exp(-tt * 1.6)
+    sub = f / 2 if f > 75 else f  # la octava de abajo da cuerpo, entre 41 y 65 Hz
+    return (0.8 * np.sin(2 * np.pi * f * tt) + 0.2 * np.sin(4 * np.pi * f * tt) + 0.75 * np.sin(2 * np.pi * sub * tt)) * env_adsr(n, 0.01, 0.12) * np.exp(-tt * 1.6)
 
 
 def bombo() -> np.ndarray:
@@ -233,6 +243,14 @@ def bombo() -> np.ndarray:
     tt = np.arange(n) / SR
     fase = 2 * np.pi * np.cumsum(48 + 110 * np.exp(-tt * 28)) / SR
     return np.sin(fase) * np.exp(-tt * 9)
+
+
+def golpe() -> np.ndarray:
+    """Golpe grave y blando que asienta cada cambio de escena."""
+    n = int(0.6 * SR)
+    tt = np.arange(n) / SR
+    fase = 2 * np.pi * np.cumsum(46 + 60 * np.exp(-tt * 22)) / SR
+    return np.sin(fase) * np.exp(-tt * 6.5) * env_adsr(n, 0.004, 0.1)
 
 
 def ruido(d: float, sem: int) -> np.ndarray:
@@ -317,21 +335,26 @@ def musica(L: dict) -> np.ndarray:
     for c in range(int(np.ceil(L['total'] / COMPAS))):
         t = c * COMPAS
         frecs = [nota(x) for x in ACORDES[c % 4]]
-        sumar(out, pasabajos(pad(frecs, COMPAS + 1.0), 2000), t, 0.17, -0.1)
+        # dos coros distintos, uno por lado: abren el estéreo y dejan el centro para la voz
+        sumar(out, pasabajos(pad(frecs, COMPAS + 1.0, (-0.13, 0.02, 0.09)), 2000), t, 0.15, -0.95)
+        sumar(out, pasabajos(pad(frecs, COMPAS + 1.0, (-0.08, -0.03, 0.14), 2.0), 2000), t, 0.15, 0.95)
         if t < L['total'] - COMPAS:
             for k, m in enumerate(melodia):
                 if m is not None:
-                    sumar(out, marimba(frecs[m] * 2), t + k * PULSO / 2, 0.075 if k % 2 else 0.1, 0.3 if k % 4 > 1 else -0.3)
+                    lado = 0.7 if k % 4 > 1 else -0.7
+                    gan = 0.075 if k % 2 else 0.1
+                    sumar(out, marimba(frecs[m] * 2), t + k * PULSO / 2, gan, lado)
+                    sumar(out, marimba(frecs[m] * 2), t + (k + 1.5) * PULSO / 2, gan * 0.35, -lado)  # eco al otro lado
         sumar(out, bajo(frecs[0], PULSO * 2), t, 0.24)
         sumar(out, bajo(frecs[0], PULSO), t + 2.5 * PULSO, 0.14)
         if t_ritmo - 1e-6 <= t < t_final:
             for k in range(4):
                 if k in (0, 2):
                     sumar(out, bombo(), t + k * PULSO, 0.3)
-                sumar(out, charles(c * 8 + k), t + k * PULSO + PULSO / 2, 0.045, 0.25)
+                sumar(out, charles(c * 8 + k), t + k * PULSO + PULSO / 2, 0.045, 0.55)
     sumar(out, barrido(2.0, True, 4), t_final - 2.0, 0.12)
     for k, f in enumerate(['C5', 'E5', 'G5', 'D6']):
-        sumar(out, campana(nota(f)), t_final + 0.15 + k * PULSO / 2, 0.07, -0.3 + 0.2 * k)
+        sumar(out, campana(nota(f)), t_final + 0.15 + k * PULSO / 2, 0.07, -0.75 + 0.5 * k)
     fin = int(L['total'] * SR)
     out[fin - int(1.6 * SR):fin] *= np.linspace(1, 0, int(1.6 * SR))[:, None]
     out[fin:] = 0
@@ -341,18 +364,19 @@ def musica(L: dict) -> np.ndarray:
 def efectos(L: dict) -> np.ndarray:
     out = np.zeros((int((L['total'] + 1) * SR), 2))
     for i, e in enumerate(L['escenas'][1:]):  # la ráfaga de cada corte
-        sumar(out, brisa(0.75, 40 + i), e['s'] - 0.35, 0.5, -0.4)
-        sumar(out, papeleo(i), e['s'] - 0.15, 0.22, 0.3)
+        cruzar(out, brisa(0.75, 40 + i), e['s'] - 0.35, 0.5, -0.9, 0.9)
+        sumar(out, papeleo(i), e['s'] - 0.15, 0.22, 0.7)
+        sumar(out, golpe(), e['s'], 0.42)
     for i, (t, d, *_) in enumerate(L['soplos']):
-        sumar(out, brisa(d + 0.25, 70 + i), t, 0.85)
-        sumar(out, papeleo(90 + i), t + 0.2, 0.3)
+        cruzar(out, brisa(d + 0.25, 70 + i), t, 0.85, -0.8, 0.8)
+        sumar(out, papeleo(90 + i), t + 0.2, 0.3, 0.6)
     for i, t in enumerate(L['tiros']):
         sumar(out, papeleo(120 + i), t, 0.22, -0.2)
         sumar(out, chapa(), t + 0.74, 0.3, 0.35)
     for k in range(10):
-        sumar(out, papeleo(200 + k), 0.2 + k * 0.21, 0.2 - k * 0.012, (k % 3 - 1) * 0.5)
-    for t, f in L['pops']:
-        sumar(out, marimba(f), t, 0.16)
+        sumar(out, papeleo(200 + k), 0.2 + k * 0.21, 0.2 - k * 0.012, (k % 3 - 1) * 0.8)
+    for k, (t, f) in enumerate(L['pops']):
+        sumar(out, marimba(f), t, 0.16, -0.45 if k % 2 else 0.45)
     return out
 
 

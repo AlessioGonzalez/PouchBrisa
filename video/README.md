@@ -20,7 +20,7 @@ Gancho, marca, las cuatro carpetas del análisis, el anillo, la lista, marcar, c
 | Voz | PouchVoice con `voz-proyecto-costan`, una voz clonada con permiso (el vídeo lo avisa al final). Una toma continua, tratada con PouchMix y cortada por frases con `cortar.py`. |
 | Tiempos por palabra | PouchScribe. `preparar.py` corrige los inicios que caen mal junto a las pausas. |
 | Música y efectos | Sintetizados por código en `preparar.py` (colchón, marimba, soplidos, papel, tapa). Sin muestras. |
-| Montaje y mezcla | PouchFrames (`con-voz.html`, `reel.html`, `escenas.js`, `estilos.css`) con PouchMix. |
+| Montaje y mezcla | PouchFrames (`con-voz.html`, `reel.html`, `escenas.js`, `estilos.css`) con PouchMix. La música queda 10 LU bajo la voz (`--margen 10`). |
 | Tipografía y logotipo | `docs/web/Outfit-*.woff2` (OFL) y `docs/web/logo.svg`. |
 
 El guion está en `narracion/guion.txt`. Si lo cambias, borra `salida/toma*` y revisa la pronunciación en `generar.sh`. `.gitignore` excluye `salida/`, `audio/`, `planos/`, `narracion/*.wav` y `narracion/tr/`.

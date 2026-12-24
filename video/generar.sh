@@ -41,10 +41,14 @@ NODE_PATH=../escena-3d/node_modules ../escena-3d/node_modules/.bin/esbuild tres/
 # 4. Composición, mezcla y copia para la web con los colores etiquetados como BT.709.
 filtro="scale=in_color_matrix=bt601:in_range=tv:out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv"
 for par in con-voz:video reel:reel; do
-  pouchframes render "${par%:*}.html" -o "salida/${par#*:}.mp4" --calidad final --sin-tratar-voz
+  pouchframes render "${par%:*}.html" -o "salida/${par#*:}.mp4" --calidad final --sin-audio
   ffmpeg -v error -y -i "salida/${par#*:}.mp4" -vf "$filtro" -c:v libx264 -preset slow -crf 24 \
     -color_primaries bt709 -color_trc bt709 -colorspace bt709 -color_range tv \
-    -c:a copy -movflags +faststart "../docs/PouchBrisa-${par#*:}.mp4"
+    -an "salida/${par#*:}-web.mp4"
+  # La mezcla va aparte para dejar la música 10 LU bajo la voz (el valor de PouchFrames, 15, la apaga casi del todo).
+  pouchframes pistas "${par%:*}.html" -o salida/pistas.json
+  pouchmix mezclar salida/pistas.json --sin-voz --margen 10 --video "salida/${par#*:}-web.mp4" \
+    --informe "salida/${par#*:}.mezcla.json" -o "../docs/PouchBrisa-${par#*:}.mp4"
 done
 # Póster: un fotograma sin subtítulos (el centro queda libre para el botón de reproducir).
 sed 's|</head>|<style>#subs{visibility:hidden}</style></head>|' con-voz.html > poster.html
