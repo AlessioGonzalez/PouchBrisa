@@ -1,15 +1,15 @@
-Tu Mac, lleno de cachés y descargas olvidadas.
-PouchBrisa las encuentra, y tú decides qué se va.
-Pulsas Analizar y la app busca cachés, registros, diagnósticos e instaladores antiguos.
-Un anillo te enseña, de un vistazo, cómo se reparte el espacio.
-En la lista ves cada archivo con su categoría, una barra de tamaño y su fecha.
+Tu Mac acumula cachés, registros e instaladores viejos.
+PouchBrisa los encuentra, y tú marcas cuáles se van.
+Pulsas Analizar y mira en cuatro carpetas: cachés, registros, diagnósticos e instaladores, si los activas.
+Propone lo que lleva más de 30 días sin cambios, y un anillo te enseña cómo se reparte.
+En la lista ves cada archivo con su categoría, su tamaño y su fecha.
 Marcas solo lo que reconoces, y el total se actualiza al momento.
-Pulsas A la Papelera, y antes te pide confirmar con el recuento y el tamaño.
-Nada se borra: puedes recuperarlo desde la Papelera mientras no la vacíes.
-Tras moverlo, comprueba que es el mismo archivo, y si otro ocupó su sitio, lo devuelve sin pisar nada.
+Pulsas A la Papelera, y te pide confirmar el recuento y el tamaño.
+PouchBrisa nunca la vacía: hasta que lo hagas tú, puedes recuperar cada archivo.
+Después de mover, comprueba que es el mismo. Si otro ocupó su sitio, lo devuelve sin pisar nada.
 No toca enlaces, ni archivos bloqueados, ocultos o de otro usuario.
-Con 300.000 archivos, buscar tarda 39 milisegundos, y ordenar por nombre, 209.
+Con 300.000 archivos de prueba, buscar tarda 39 milisegundos, y ordenar por nombre, 209.
 En Apariencia eliges tema, fondo, color del brillo y densidad de la lista.
 Y nada sale de tu Mac: sin red y sin telemetría.
-PouchBrisa es de código abierto, con licencia MIT, y funciona en Apple Silicon e Intel.
-Es una beta. Descárgala en GitHub.
+Es una beta de código abierto, con licencia MIT, para Apple Silicon e Intel.
+PouchBrisa. Limpia tu Mac, solo lo que tú marques.

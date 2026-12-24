@@ -66,7 +66,7 @@ La antigüedad no prueba que un archivo sobre. Algunas apps guardan contenido si
 ## Cobertura y estado
 
 - Los discos externos se revisan en modo de lectura. Se omiten ubicaciones de nube reconocidas, elementos remotos, enlaces, paquetes, repositorios Git y archivos de otros usuarios. La detección de sincronización no cubre todos los proveedores. Comprueba los avisos de cobertura antes de interpretar el resultado.
-- Las pruebas locales incluyen 40 casos de Rust y 44 de Swift con carpetas temporales y traslados simulados. Las dos mediciones de rendimiento se activan aparte.
+- Las pruebas locales incluyen 40 casos de Rust y 48 de Swift con carpetas temporales y traslados simulados. Las dos mediciones de rendimiento se activan aparte.
 - El paquete tiene firma local. Quedan pendientes Developer ID, notarización, prueba en un Mac Intel físico, discos externos reales, VoiceOver y validación de la Papelera real. El flujo de GitHub Actions está preparado para probarse cuando se publique la rama.
 
 ## Privacidad

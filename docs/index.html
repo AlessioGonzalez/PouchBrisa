@@ -3,512 +3,218 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PouchBrisa · Limpia cachés y registros de tu Mac, solo lo que tú marques</title>
-<meta name="description" content="App de macOS que encuentra cachés, registros, informes de errores e instaladores antiguos y los envía a la Papelera solo cuando los marcas. Local, sin red, universal para Apple Silicon e Intel.">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#08090b">
+<title>PouchBrisa: limpia tu Mac, solo lo que tú marques</title>
+<meta name="description" content="Encuentra cachés, registros, informes de errores e instaladores antiguos en tu Mac. Tú marcas qué va a la Papelera. Gratis, de código abierto y sin red.">
+<meta name="theme-color" content="#CFE9EE">
+<link rel="canonical" href="https://alessiogonzalez.github.io/PouchBrisa/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_ES">
-<meta property="og:title" content="PouchBrisa · Limpia tu Mac, solo lo que tú marques">
-<meta property="og:description" content="Cachés, registros, diagnósticos e instaladores antiguos a la Papelera de macOS, únicamente cuando tú los marcas. Nada sale de tu Mac.">
+<meta property="og:title" content="PouchBrisa: limpia tu Mac, solo lo que tú marques">
+<meta property="og:description" content="Cachés, registros e instaladores antiguos. Tú decides qué va a la Papelera.">
 <meta property="og:url" content="https://alessiogonzalez.github.io/PouchBrisa/">
-<meta property="og:image" content="https://alessiogonzalez.github.io/PouchBrisa/PouchBrisa-og.jpg">
-<meta property="og:image:width" content="1200"><meta property="og:image:height" content="816">
-<meta property="og:image:alt" content="Ventana de PouchBrisa con el espacio estimado y las cuatro categorías">
+<meta property="og:image" content="https://alessiogonzalez.github.io/PouchBrisa/web/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Archivos como hojas de papel, dos de ellas marcadas para la Papelera">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" href="favicon.png">
-<style>
-:root{--bg:#f7f6f2;--card:#fff;--ink:#1a1d21;--mute:#565f6b;--line:#e3e0d8;--soft:#efede7;--acc:#2f6f73;--acc-soft:rgba(47,111,115,.1);--glow:rgba(47,111,115,.18);
---c1:#2A6FDB;--c2:#E0660C;--c3:#0E9A7E;--c4:#A8399C;
---sans:ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;--serif:'Iowan Old Style','Palatino Linotype',Charter,'Book Antiqua',Georgia,serif;--mono:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,monospace;
---ease:cubic-bezier(.2,.7,.2,1)}
-@media (prefers-color-scheme:dark){:root{--bg:#0e1013;--card:#15181c;--ink:#e6e8eb;--mute:#9aa3ad;--line:#262a30;--soft:#1b1f24;--acc:#6fc2c6;--acc-soft:rgba(111,194,198,.12);--glow:rgba(111,194,198,.16);
---c1:#4A8DF0;--c2:#EA7620;--c3:#1FAE8F;--c4:#C35FB2}}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:4.5rem}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
-img,svg,video{display:block;max-width:100%}
-a{color:var(--acc);text-underline-offset:.18em}
-:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:6px}
-.hero :focus-visible,.dark :focus-visible,header.top :focus-visible{outline-color:#8fd3d6}
-.skip{position:absolute;left:1rem;top:-4rem;background:#fff;color:#000;padding:.6rem 1rem;border-radius:8px;z-index:100;font-weight:600}
-.skip:focus{top:1rem}
-.wrap{max-width:72rem;margin:0 auto;padding:0 1.25rem}
-h1,h2,h3{font-family:var(--serif);line-height:1.1;letter-spacing:-.02em;margin:0;text-wrap:balance}
-h2{font-size:clamp(2.1rem,5vw,3.5rem);font-weight:700}
-h3{font-size:1.3rem;font-weight:700}
-p{text-wrap:pretty;margin:0}
-.tag{display:inline-block;font:600 .72rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;background:var(--acc);color:#fff;padding:.38rem .6rem;border-radius:5px}
-@media (prefers-color-scheme:dark){.tag{color:#06191a}}
-section.s{padding:6rem 0}
-.sh{max-width:46rem;margin:0 0 3rem}
-.sh p:first-child{margin-top:0}
-.sh h2{margin-top:0}
-.sh h2 span{color:var(--mute);font-weight:600}
-.sh p{margin-top:1.1rem;font-size:1.1rem;color:var(--mute);max-width:40rem}
-
-/* barra superior */
-header.top{position:fixed;inset:0 0 auto 0;z-index:50;background:rgba(8,9,11,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.08);color:#e6e8eb}
-.nav{display:flex;align-items:center;gap:1.5rem;height:3.6rem}
-.brand{display:flex;align-items:center;gap:.6rem;color:#fff;text-decoration:none;font-weight:700;letter-spacing:-.01em}
-.brand img{border-radius:8px}
-.nav ul{display:flex;gap:.2rem;list-style:none;margin:0 0 0 auto;padding:0}
-.nav ul a{white-space:nowrap;color:#c3cad1;text-decoration:none;font-size:.92rem;padding:.5rem .75rem;border-radius:8px;transition:color .2s,background .2s}
-.nav ul a:hover{color:#fff;background:rgba(255,255,255,.07)}
-@media (max-width:860px){.nav ul{display:none}.nav .btn{margin-left:auto}}
-
-/* botones */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:.7rem 1.25rem;border-radius:11px;font:600 .98rem/1 var(--sans);text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .2s var(--ease),background .2s,border-color .2s,box-shadow .2s}
-.btn-p{background:#6fc2c6;color:#06191a;box-shadow:0 0 0 0 rgba(111,194,198,.5)}
-.btn-p:hover{background:#8fd3d6;transform:translateY(-2px);box-shadow:0 10px 24px -10px rgba(0,0,0,.6)}
-.btn-g{background:rgba(255,255,255,.05);color:#e6e8eb;border-color:rgba(255,255,255,.2)}
-.btn-g:hover{background:rgba(255,255,255,.12);transform:translateY(-2px)}
-.btn:active{transform:translateY(0) scale(.98)}
-.btn.sm{min-height:40px;padding:.55rem 1rem;font-size:.9rem}
-.light-btn{background:var(--acc);color:#fff}.light-btn:hover{background:var(--acc);filter:brightness(1.1)}
-@media (prefers-color-scheme:dark){.light-btn{color:#06191a}}
-
-/* hero */
-.hero{position:relative;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#1a2228 0%,#08090b 62%);color:#f2f4f6;padding:9rem 0 0}
-.breeze{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.45}
-.breeze path{fill:none;stroke:url(#bg);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:240 900;animation:drift 14s linear infinite}
-.breeze path:nth-child(2){animation-duration:19s;animation-delay:-5s;stroke-width:1}
-.breeze path:nth-child(3){animation-duration:23s;animation-delay:-11s;stroke-width:2.2;opacity:.6}
-.breeze path:nth-child(4){animation-duration:17s;animation-delay:-3s;stroke-width:1.2}
-.breeze path:nth-child(5){animation-duration:27s;animation-delay:-15s;opacity:.5}
-@keyframes drift{from{stroke-dashoffset:1140}to{stroke-dashoffset:0}}
-.hero-in{position:relative;text-align:center;max-width:56rem;margin:0 auto}
-.hero h1{font-size:clamp(2.7rem,8.5vw,6rem);font-weight:700;letter-spacing:-.03em}
-.hero h1 em{display:block;font-style:normal;color:#8fd3d6}
-.lead{font-size:clamp(1.05rem,2.2vw,1.3rem);color:#c3cad1;max-width:42rem;margin:1.6rem auto 0}
-.cta{display:flex;flex-wrap:wrap;gap:.8rem;justify-content:center;margin-top:2.2rem}
-.pills{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;list-style:none;padding:0;margin:1.8rem 0 0;font-size:.85rem}
-.pills li{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);border-radius:999px;padding:.38rem .85rem;color:#cdd3d9}
-.pills strong{color:#fff}
-.beta{max-width:40rem;margin:1.4rem auto 0;font-size:.88rem;color:#9aa3ad}
-.beta a{color:#9adbd5}
-.win{position:relative;margin:4rem auto 0;max-width:62rem;border-radius:14px 14px 0 0;background:#1b1f24;box-shadow:0 40px 90px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08);overflow:hidden;will-change:transform}
-.bar{display:flex;gap:7px;padding:.7rem .9rem;background:#22272d}
-.bar i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.bar i:nth-child(2){background:#febc2e}.bar i:nth-child(3){background:#28c840}
-.win img{width:100%;height:auto}
-
-/* franja de categorías: fija, sin desplazamiento */
-.strip{--card:#0b0d10;--bg:#14181c;--ink:#e6e8eb;--mute:#a3acb6;--line:#22272d;--acc:#6fc2c6;color:var(--ink);background:var(--card);border-bottom:1px solid var(--line);overflow:hidden;position:relative}
-.strip .in{display:flex;justify-content:center}
-.mq ul{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem 2rem;list-style:none;margin:0;padding:1rem 0;font:600 .9rem/1.2 var(--mono);color:var(--mute)}
-.mq li::before{content:'';display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:var(--acc);margin-right:.6rem}
-.mq li:nth-child(4n+1)::before{background:var(--c1)}.mq li:nth-child(4n+2)::before{background:var(--c2)}.mq li:nth-child(4n+3)::before{background:var(--c3)}.mq li:nth-child(4n)::before{background:var(--c4)}
-
-/* video */
-.video{background:#08090b;color:#f2f4f6;padding:5rem 0}
-.video .sh h2 span{color:#9aa3ad}.video .sh p{color:#b4bcc5}
-.vwrap{border-radius:16px;overflow:hidden;padding:.5rem;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08);background:#000}
-.vwrap video{border-radius:10px;color:#e6e8eb;width:100%;height:auto;aspect-ratio:16/9;background:#000}
-.vwrap a{color:#9adbd5}
-.vlinks{display:flex;flex-wrap:wrap;gap:1.2rem;margin-top:1rem;font-size:.9rem}
-.vlinks a{color:#9adbd5}
-
-/* nodos */
-.flow{display:flex;align-items:stretch;gap:0}
-.node{flex:1 1 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.3rem;position:relative;transition:transform .3s var(--ease),border-color .3s,box-shadow .3s}
-.node:hover{transform:translateY(-3px);border-color:var(--acc);box-shadow:0 18px 40px -22px rgba(0,0,0,.35)}
-.node::before,.node::after{content:'';position:absolute;top:2.1rem;width:11px;height:11px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px var(--bg)}
-.node::before{left:-6px}.node::after{right:-6px}
-.node:first-child::before,.node:last-child::after{display:none}
-.node h3{font-size:1.6rem;margin:.9rem 0 .5rem}
-.node p{color:var(--mute);font-size:.95rem}
-.node .kbd{font:600 .8rem var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:.15rem .45rem;color:var(--ink)}
-.widget{margin-top:1.1rem;background:var(--soft);border-radius:10px;padding:.8rem;font-size:.85rem;display:grid;gap:.45rem}
-.widget div{display:flex;align-items:center;gap:.55rem}
-.widget .ck{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--mute);flex:none;display:grid;place-items:center}
-.widget .ck.on{background:var(--acc);border-color:var(--acc)}
-.widget .ck.on::after{content:'';width:8px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
-@media (prefers-color-scheme:dark){.widget .ck.on::after{border-color:#06191a}}
-.widget .dot{width:9px;height:9px;border-radius:50%;flex:none}
-.wire{flex:0 0 5.5rem;align-self:flex-start;margin-top:2.3rem}
-.wire svg{width:100%;height:36px;overflow:visible}
-.wire path{fill:none;stroke:var(--acc);stroke-width:2;stroke-dasharray:6 7;animation:flow 1.2s linear infinite}
-.wire .v{display:none}
-@keyframes flow{to{stroke-dashoffset:-26}}
-@media (max-width:860px){.flow{flex-direction:column}.node::before,.node::after{display:none}.wire{flex:none;align-self:center;margin:0;height:46px}.wire .h{display:none}.wire .v{display:block;height:46px;width:30px}}
-
-/* anillo */
-.ringrow{display:grid;grid-template-columns:minmax(0,26rem) minmax(0,1fr);gap:4rem;align-items:center}
-@media (max-width:860px){.ringrow{grid-template-columns:1fr;gap:2rem}}
-.ring{position:relative;width:100%;max-width:26rem;margin:0 auto}
-.ring svg{width:100%;height:auto;overflow:visible}
-.ring circle.t{fill:none;stroke:var(--line);stroke-width:18}
-.seg{fill:none;stroke-width:18;transition:stroke-width .3s var(--ease),opacity .3s,stroke-dasharray 1.3s var(--ease);opacity:.95}
-.seg[data-on="0"]{opacity:.28}
-.seg[data-on="1"]{stroke-width:24}
-.ringc{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
-.ringc b{display:block;font:700 3.4rem/1 var(--serif);letter-spacing:-.03em}
-.ringc span{font-size:.85rem;color:var(--mute);max-width:9rem;display:block;margin-top:.4rem}
-.cats{display:grid;gap:.7rem}
-.cat{display:grid;grid-template-columns:auto 1fr;gap:.2rem 1rem;align-items:center;text-align:left;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem;color:var(--ink);font:inherit;cursor:pointer;transition:transform .25s var(--ease),border-color .25s,box-shadow .25s}
-.cat:hover{transform:translateX(4px);border-color:var(--cc)}
-.cat[aria-pressed="true"]{border-color:var(--cc);box-shadow:0 0 0 1px var(--cc)}
-.cat i{grid-row:span 2;width:14px;height:14px;border-radius:50%;background:var(--cc)}
-.cat b{font-size:1.05rem}
-.cat span{font-size:.9rem;color:var(--mute)}
-.cat code{font:.85em var(--mono);background:var(--soft);padding:.1em .35em;border-radius:4px;color:var(--ink)}
-.cat .more{grid-column:2;display:none;font-size:.9rem;color:var(--ink);margin-top:.3rem}
-.cat[aria-pressed="true"] .more{display:block}
-
-/* mundos */
-.worlds{display:grid;grid-template-columns:minmax(0,1fr) 17rem;gap:2rem;align-items:start}
-@media (max-width:980px){.worlds{grid-template-columns:1fr}}
-.stage{--gl:111,194,198;position:relative;border-radius:20px;padding:clamp(1.2rem,4vw,3.2rem);overflow:hidden;isolation:isolate;transition:background .6s var(--ease);background:#0b0d10}
-.stage[data-gl="azul"]{--gl:74,141,240}.stage[data-gl="violeta"]{--gl:155,120,230}.stage[data-gl="ambar"]{--gl:234,170,50}
-.stage[data-tema="claro"]{background:#dfe4e6}
-.stage .bgl{position:absolute;inset:0;z-index:-1;transition:opacity .6s}
-.stage .bg-deg{background:radial-gradient(80% 70% at 50% 0%,rgba(var(--gl),.55),transparent 70%),linear-gradient(160deg,rgba(var(--gl),.25),transparent 60%)}
-.stage .bg-pai{background:radial-gradient(60% 40% at 70% 18%,rgba(var(--gl),.55),transparent 70%),linear-gradient(#0f1a24 0%,#1a2a38 55%,transparent 55%)}
-.stage .bg-pai::before,.stage .bg-pai::after{content:'';position:absolute;left:-10%;right:-10%;bottom:0;background:#0a1219}
-.stage .bg-pai::before{height:48%;clip-path:polygon(0 60%,18% 30%,34% 55%,52% 20%,70% 52%,86% 28%,100% 50%,100% 100%,0 100%);background:#13222e}
-.stage .bg-pai::after{height:34%;clip-path:polygon(0 50%,22% 25%,40% 55%,62% 30%,80% 58%,100% 35%,100% 100%,0 100%);background:#0a141c}
-.stage[data-tema="claro"] .bg-pai{background:radial-gradient(60% 40% at 70% 18%,rgba(var(--gl),.6),transparent 70%),linear-gradient(#cbd9e4 0%,#e5ecf1 55%,transparent 55%)}
-.stage[data-tema="claro"] .bg-pai::before{background:#b4c5d0}.stage[data-tema="claro"] .bg-pai::after{background:#93a8b6}
-.stage[data-fondo="paisaje"] .bg-deg,.stage[data-fondo="degradado"] .bg-pai,.stage[data-fondo="liso"] .bg-deg,.stage[data-fondo="liso"] .bg-pai{opacity:0}
-.stage .shots{position:relative;aspect-ratio:1600/1088;border-radius:12px;overflow:hidden;box-shadow:0 30px 70px -10px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.1)}
-.stage .shots img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s var(--ease)}
-.stage[data-tema="claro"][data-vista="resumen"] .i1,.stage[data-tema="oscuro"][data-vista="resumen"] .i2,.stage[data-tema="claro"][data-vista="archivos"] .i3,.stage[data-tema="oscuro"][data-vista="archivos"] .i4{opacity:1}
-.ctl{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.1rem;display:grid;gap:1.1rem}
-.ctl fieldset{border:0;margin:0;padding:0}
-.ctl legend{font:600 .72rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:0;margin-bottom:.5rem}
-.seg-b{display:flex;flex-wrap:wrap;gap:.4rem}
-.opt{min-height:44px;padding:.5rem .85rem;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 .88rem var(--sans);cursor:pointer;transition:background .2s,border-color .2s,transform .2s var(--ease)}
-.opt:hover{border-color:var(--acc);transform:translateY(-1px)}
-.opt[aria-pressed="true"]{background:var(--acc);color:#fff;border-color:var(--acc)}
-@media (prefers-color-scheme:dark){.opt[aria-pressed="true"]{color:#06191a}}
-.sw{display:inline-block;width:.8rem;height:.8rem;border-radius:50%;margin-right:.45rem;vertical-align:-1px}
-.note{font-size:.85rem;color:var(--mute);margin-top:1rem}
-
-/* seguridad */
-.sec{background:var(--soft)}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
-@media (max-width:900px){.grid3{grid-template-columns:1fr 1fr}}@media (max-width:600px){.grid3{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.4rem;transition:transform .3s var(--ease),border-color .3s}
-.card:hover{transform:translateY(-3px);border-color:var(--acc)}
-.card .ic{margin-bottom:.8rem;color:var(--acc)}
-.card .ic svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.card h3{font-size:1.25rem;margin-bottom:.4rem}
-.card p{font-size:.95rem;color:var(--mute)}
-.tl{margin-top:3.5rem;display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;position:relative}
-.tl::before{content:'';position:absolute;left:0;right:0;top:1.3rem;height:2px;background:var(--line)}
-.tl::after{content:'';position:absolute;left:0;top:1.3rem;height:2px;width:100%;background:var(--acc);transform-origin:left;transform:scaleX(var(--p,1))}
-.tl>div{position:relative;padding-top:3.2rem}
-.tl>div::before{content:attr(data-n);position:absolute;top:0;left:0;width:2.6rem;height:2.6rem;border-radius:50%;background:var(--bg);border:2px solid var(--acc);display:grid;place-items:center;font:700 .95rem var(--mono);color:var(--acc);z-index:1}
-.sec .tl>div::before{background:var(--soft)}
-.tl h3{font-size:1.3rem;margin-bottom:.35rem}
-.tl p{color:var(--mute);font-size:.95rem}
-@media (max-width:760px){.tl{grid-template-columns:1fr}.tl::before,.tl::after{left:1.3rem;right:auto;top:0;bottom:0;width:2px;height:auto}.tl::after{height:100%;width:2px;transform-origin:top;transform:scaleY(var(--p,1))}.tl>div{padding:0 0 0 3.6rem}}
-
-/* rendimiento */
-.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:3rem}
-@media (max-width:860px){.nums{grid-template-columns:1fr 1fr}}
-.num{border-top:2px solid var(--acc);padding-top:1rem}
-.num b{display:block;font:700 clamp(2.4rem,6vw,4rem)/1 var(--serif);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.num>span{display:block;color:var(--mute);font-size:.92rem;margin-top:.5rem}
-.bars{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.4rem;display:grid;gap:1.1rem}
-.bars h3{font:600 1rem var(--sans);color:var(--mute)}
-.brow{display:grid;grid-template-columns:7.5rem 1fr;gap:1rem;align-items:center;font-size:.9rem}
-.brow>b{font-variant-numeric:tabular-nums}
-.bl{display:grid;gap:.4rem}
-.bl div{display:grid;grid-template-columns:1fr 4.5rem;gap:.7rem;align-items:center}
-.bl i{display:block;height:10px;border-radius:5px;background:var(--acc);transform-origin:left;transform:scaleX(var(--w));transition:transform 1.2s var(--ease)}
-.bl div:nth-child(2) i{background:var(--c1)}
-.bl em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--mute);font-size:.82rem;text-align:right}
-.lg{display:flex;gap:1.2rem;flex-wrap:wrap;font-size:.85rem;color:var(--mute)}
-.lg span::before{content:'';display:inline-block;width:.7rem;height:.7rem;border-radius:3px;margin-right:.4rem;background:var(--acc)}
-.lg span+span::before{background:var(--c1)}
-@media (max-width:560px){.brow{grid-template-columns:1fr}}
-
-/* capturas */
-.shots2{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
-@media (max-width:760px){.shots2{grid-template-columns:1fr}}
-.shot{border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--line);box-shadow:0 30px 60px -30px rgba(0,0,0,.35);will-change:transform}
-.shot img{width:100%;height:auto;transition:transform .8s var(--ease)}
-.shot:hover img{transform:scale(1.025)}
-.shot h3{font:600 1rem var(--sans);padding:.9rem 1.1rem;border-top:1px solid var(--line)}
-.shot h3 span{color:var(--mute);font-weight:500}
-
-/* instalar */
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;counter-reset:s}
-@media (max-width:860px){.steps{grid-template-columns:1fr}}
-.steps .card{counter-increment:s}
-.steps .card::before{content:counter(s,decimal-leading-zero);font:700 .8rem var(--mono);color:var(--acc);display:block;margin-bottom:.7rem}
-.callout{margin-top:1.5rem;border:1px solid var(--c2);background:var(--card);border-radius:12px;padding:1.1rem 1.3rem;font-size:.97rem}
-.callout b{color:var(--ink)}
-.ctab{margin-top:2rem;display:flex;flex-wrap:wrap;gap:.8rem}
-
-/* faq */
-.faq{max-width:48rem}
-details{border-bottom:1px solid var(--line)}
-summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:1rem;padding:1.15rem 0;font-weight:600;font-size:1.05rem;min-height:44px}
-summary::-webkit-details-marker{display:none}
-summary::after{content:'+';font:400 1.5rem/1 var(--mono);color:var(--acc);transition:transform .3s var(--ease)}
-details[open] summary::after{transform:rotate(45deg)}
-details p{padding:0 0 1.2rem;color:var(--mute);max-width:42rem}
-
-/* cierre y pie */
-.closer{position:relative;overflow:hidden;background:#08090b;color:#f2f4f6;text-align:center;padding:6rem 0}
-.closer::before{content:'';position:absolute;inset:0;background:radial-gradient(100% 120% at 50% 100%,#1a2a30 0%,transparent 65%)}
-.closer .wrap{position:relative}
-.closer h2{max-width:40rem;margin:0 auto}
-.closer p{color:#b4bcc5;margin:1.2rem auto 2rem;max-width:34rem}
-footer{background:#08090b;color:#9aa3ad;font-size:.88rem;padding:2.5rem 0 3rem}
-footer .wrap{display:flex;flex-wrap:wrap;gap:1.5rem 2.5rem;justify-content:space-between;align-items:center}
-footer a{color:#b9e3e5}
-footer nav{display:flex;flex-wrap:wrap;gap:1.2rem}
-.fam{display:flex;align-items:center;gap:.6rem}
-.fam img{border-radius:6px}
-
-/* revelados */
-html.js .rv{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:var(--d,0s)}
-html.js .rv.in{opacity:1;transform:none}
-html.js .ring:not(.in) .seg{stroke-dasharray:0 600!important}
-html.js .bars:not(.in) .bl i{transform:scaleX(0)}
-html.js .tl:not(.in){--p:0}
-.tl::after{transition:transform 1.6s var(--ease)}
-@media (prefers-reduced-motion:reduce){
- html{scroll-behavior:auto}
- .breeze path,.wire path{animation:none}
- html.js .rv{transform:none;transition:opacity .15s}
- *,*::before,*::after{transition-duration:.01ms!important}
- .win,.shot{transform:none!important}
-}
-@media print{header.top,.breeze,.strip{display:none}}
-</style>
+<link rel="icon" type="image/svg+xml" href="web/logo.svg">
+<link rel="preload" href="web/Outfit-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="web/brisa.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"PouchBrisa","applicationCategory":"UtilitiesApplication","operatingSystem":"macOS 14","softwareVersion":"0.3.1","description":"Limpieza de cachés y archivos antiguos para Mac: revisas y marcas antes de mandar nada a la Papelera.","license":"https://opensource.org/license/mit","url":"https://alessiogonzalez.github.io/PouchBrisa/","downloadUrl":"https://github.com/AlessioGonzalez/PouchBrisa/releases/latest/download/PouchBrisa-Mac.zip","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"author":{"@type":"Person","name":"Alessio Gonzalez"}}</script>
+<link rel="stylesheet" href="web/familia.css">
 </head>
 <body>
-<a class="skip" href="#main">Saltar al contenido</a>
-<header class="top"><div class="wrap nav">
-<a class="brand" href="#inicio"><img src="PouchBrisa-icono.png" width="30" height="30" alt="">PouchBrisa</a>
-<ul>
-<li><a href="#flujo">Cómo funciona</a></li><li><a href="#categorias">Categorías</a></li><li><a href="#mundos">Apariencia</a></li><li><a href="#seguridad">Seguridad</a></li><li><a href="#rendimiento">Rendimiento</a></li><li><a href="#faq">Preguntas</a></li><li><a href="informe.html">Informe</a></li>
-</ul>
-<a class="btn btn-p sm" href="https://github.com/AlessioGonzalez/PouchBrisa/blob/main/docs/instalacion.md#compilar-el-código">Compilar</a>
-</div></header>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header class="cab">
+  <a class="marca" href="#contenido"><img src="web/logo.svg" width="55" height="48" alt="">PouchBrisa</a>
+  <nav aria-label="Principal"><a href="#donde">Dónde mira</a><a href="#nunca">Qué no toca</a><a href="informe.html">Informe</a><a href="#instalar">Instalar</a></nav>
+</header>
 
-<main id="main">
-<section class="hero" id="inicio">
-<svg class="breeze" viewBox="0 0 1440 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-<defs><linearGradient id="bg" x1="0" x2="1"><stop offset="0" stop-color="#6fc2c6" stop-opacity="0"/><stop offset=".5" stop-color="#8fd3d6"/><stop offset="1" stop-color="#9cc9f5" stop-opacity="0"/></linearGradient></defs>
-<path d="M-40 180 C 220 90, 420 280, 700 200 S 1180 90, 1500 220"/>
-<path d="M-40 300 C 260 400, 480 180, 760 310 S 1200 420, 1500 280"/>
-<path d="M-40 430 C 200 350, 520 520, 820 420 S 1240 330, 1500 450"/>
-<path d="M-40 90 C 300 40, 560 140, 900 80 S 1260 30, 1500 120"/>
-<path d="M-40 540 C 280 600, 600 470, 900 560 S 1260 620, 1500 520"/>
-</svg>
-<div class="wrap">
-<div class="hero-in">
-<h1 class="rv" style="--d:.08s;margin-top:0">Limpia tu Mac.<em>Solo lo que tú marques.</em></h1>
-<p class="lead rv" style="--d:.16s">PouchBrisa encuentra duplicados, archivos grandes, cachés y registros. Elige la copia que quieres conservar y revisa el plan. Solo lo que marques va a la Papelera. Nunca la vacía.</p>
-<div class="cta rv" style="--d:.24s">
-<a class="btn btn-p" href="https://github.com/AlessioGonzalez/PouchBrisa/blob/main/docs/instalacion.md#compilar-el-código">Compilar en tu Mac</a>
-<a class="btn btn-g" href="https://github.com/AlessioGonzalez/PouchBrisa">Ver el código en GitHub</a>
-</div>
-<ul class="pills rv" style="--d:.3s"><li><strong>2.0.0 · candidata</strong> · macOS 14 o posterior</li><li><strong>Universal</strong>: Apple Silicon e Intel</li><li><strong>58</strong> pruebas funcionales</li><li><strong>Nada sale</strong> de tu Mac</li><li>Licencia <strong>MIT</strong></li></ul>
-<p class="beta rv" style="--d:.34s">Es una beta con firma local, sin Developer ID ni notarización de Apple. <a href="#instalar">Cómo instalarla</a>.</p>
-</div>
-<div class="win rv" data-par="0.05" style="--d:.4s">
-<div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>
-<img src="PouchBrisa-oscuro.webp" width="1600" height="1088" alt="Ventana de PouchBrisa en modo oscuro con el espacio estimado y las cuatro categorías: cachés, registros, diagnósticos e instaladores, con datos ficticios">
-</div>
-</div>
+<main id="contenido">
+<section class="portada" data-3d>
+  <canvas class="aire" id="aire" aria-hidden="true"></canvas>
+  <h1>Limpia tu Mac. <br>Solo lo que <br>tú marques.</h1>
+  <div class="entrada">
+    <p>PouchBrisa encuentra cachés, registros e instaladores antiguos. Tú eliges cuáles van a la Papelera. Nunca la vacía.</p>
+    <a class="boton" href="https://github.com/AlessioGonzalez/PouchBrisa/releases/latest/download/PouchBrisa-Mac.zip">Descargar para Mac</a>
+    <svg class="kibi" id="kibi" viewBox="-2 2 100 78" aria-hidden="true">
+      <g class="soplo" transform="rotate(-24 34 52)" fill="none" stroke="#0C3840" stroke-width="1.5" stroke-linecap="round"><path pathLength="1" d="M31 52C8 56-14 44-34 54s-34 20-52 14"/><path pathLength="1" d="M32 55C12 64-8 58-26 68s-30 16-46 12"/><path pathLength="1" d="M30 49C10 46-6 36-28 42s-26 12-40 8"/></g>
+      <g class="cola"><path d="M66 57c9-6 12 4 24-3l1.5 9.5c-10 6-15-1-25.5 5z" fill="#0C6E78" stroke="#0C3840" stroke-width="2" stroke-linejoin="round"/></g>
+      <g stroke="#8E4A24" stroke-width="2"><circle cx="19" cy="19" r="10" fill="#EBA45E"/><circle cx="61" cy="19" r="10" fill="#EBA45E"/><path d="M40 12C60 12 72 28 72 46S60 75 40 75 8 64 8 46 20 12 40 12z" fill="#EBA45E"/></g>
+      <circle cx="19" cy="19" r="4.8" fill="#F3A99C"/><circle cx="61" cy="19" r="4.8" fill="#F3A99C"/>
+      <path d="M40 32c14 0 23 8 23 20S53 73.5 40 73.5 17 64 17 52s9-20 23-20z" fill="#FCE8CC"/>
+      <g class="mofletes" fill="#F3A99C"><ellipse cx="20" cy="49" rx="5.5" ry="3.6"/><ellipse cx="60" cy="49" rx="5.5" ry="3.6"/></g>
+      <path d="M23.5 39q5-6 10 0M46.5 39q5-6 10 0" fill="none" stroke="#2B1A10" stroke-width="2.8" stroke-linecap="round"/>
+      <ellipse cx="40" cy="43.5" rx="3.3" ry="2.3" fill="#8E4A35"/>
+      <path class="risa" d="M35.5 47.5q4.5 4 4.5 0q0 4 4.5 0" stroke="#8E4A35" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <ellipse class="boca" cx="40" cy="50.5" rx="3" ry="3.4" fill="#5c1f16"/>
+      <path d="M9 56c18 9 44 9 62 0l.5 9c-19 9.5-44 9.5-63 0z" fill="#0C6E78" stroke="#0C3840" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <div class="sitio" id="sitio" aria-hidden="true"></div>
+  <ul class="hojas" id="hojas" aria-label="Archivos de ejemplo">
+    <li><button type="button" class="hoja" aria-pressed="false" style="--c: var(--c1);"><b>miniaturas<wbr>.cache</b><span><i></i>Caché</span><span>86,4 MB, hace 71 días</span></button></li>
+    <li><button type="button" class="hoja" aria-pressed="false" style="--c: var(--c4);"><b>Editor-2<wbr>.1.dmg</b><span><i></i>Instalador</span><span>212,0 MB, hace 140 días</span></button></li>
+    <li><button type="button" class="hoja" aria-pressed="false" style="--c: var(--c2);"><b>sincroniza<wbr>.log</b><span><i></i>Registro</span><span>4,2 MB, hace 45 días</span></button></li>
+    <li><button type="button" class="hoja" aria-pressed="false" style="--c: var(--c1);"><b>mapa sin conexión<wbr>.data</b><span><i></i>Caché</span><span>154,8 MB, hace 38 días</span></button></li>
+    <li><button type="button" class="hoja" aria-pressed="false" style="--c: var(--c3);"><b>Visor_2026-10-02<wbr>.crash</b><span><i></i>Diagnóstico</span><span>0,3 MB, hace 82 días</span></button></li>
+    <li><button type="button" class="hoja" aria-pressed="false" style="--c: var(--c1);"><b>fuentes-web<wbr>.cache</b><span><i></i>Caché</span><span>31,7 MB, hace 60 días</span></button></li>
+    <li><button type="button" class="hoja" aria-pressed="false" style="--c: var(--c4);"><b>instala-impresora<wbr>.pkg</b><span><i></i>Instalador</span><span>48,5 MB, hace 210 días</span></button></li>
+    <li><button type="button" class="hoja" aria-pressed="false" style="--c: var(--c2);"><b>arranque<wbr>.log.gz</b><span><i></i>Registro</span><span>1,1 MB, hace 95 días</span></button></li>
+  </ul>
+  <div class="mando">
+    <div class="papelera" id="papelera" aria-hidden="true"><svg viewBox="0 0 64 68"><path fill="#0C3840" d="M8 16h48l-5 46a6 6 0 01-6 5H19a6 6 0 01-6-5zM4 8h18l3-5h14l3 5h18v5H4z"/></svg><b id="cuenta"></b></div>
+    <p id="dice" role="status"></p>
+    <button class="texto" id="cancela" type="button" hidden>Cancelar</button>
+    <button class="texto" id="vuelve" type="button" hidden>Devolver todo</button>
+    <button class="boton" id="mover" type="button" disabled>A la Papelera…</button>
+  </div>
+  <p class="pie-demo">Prueba en el navegador con archivos inventados. No lee ni mueve nada de tu equipo.</p>
 </section>
 
-<div class="strip"><div class="wrap in">
-<div class="mq">
-<ul><li>Cachés de apps</li><li>Registros .log</li><li>Informes .ips y .crash</li><li>Instaladores .dmg y .pkg</li><li>Archivos de más de 30 días</li><li>Búsqueda al instante</li><li>Todo a la Papelera, nada se borra</li></ul>
-</div></div></div>
+<section class="donde" id="donde" data-3d data-c="1">
+  <p class="fantasma" id="fantasma" aria-hidden="true">Cachés</p>
+  <canvas id="carpeta" aria-hidden="true"></canvas>
+  <div class="cuenta-carpeta">
+    <h2>Mira en cuatro carpetas</h2>
+    <p class="grande">Propone lo que lleva más de 30 días sin cambios. Puedes ajustarlo a 7, 14, 60 o 90.</p>
+    <dl class="sitios" id="sitios" aria-live="polite">
+    <div><dt>Cachés de apps</dt><dd><code>~/Library/Caches</code>. Deja fuera bases de datos, preferencias, bloqueos y llaveros.</dd></div>
+    <div><dt>Registros</dt><dd><code>~/Library/Logs</code>. Archivos .log y .log.gz.</dd></div>
+    <div><dt>Diagnósticos</dt><dd><code>~/Library/Logs/<wbr>DiagnosticReports</code>. Informes de cierres y bloqueos de apps.</dd></div>
+    <div><dt>Instaladores</dt><dd><code>~/Downloads</code>. Solo .dmg y .pkg. Viene desactivada, y macOS te pide permiso al activarla.</dd></div>
+    </dl>
+    <div class="elige" id="elige" role="group" aria-label="Carpeta" hidden><button type="button" aria-pressed="true">Cachés</button><button type="button" aria-pressed="false">Registros</button><button type="button" aria-pressed="false">Diagnósticos</button><button type="button" aria-pressed="false">Instaladores</button></div>
+  </div>
+  <svg class="carpeta-svg" viewBox="0 0 320 260" aria-hidden="true">
+    <path fill="#fff" fill-opacity=".28" d="M30 72q0-12 12-12h70l20 18h146q12 0 12 12v140H30z"/>
+    <g fill="#fffaf1"><rect x="66" y="22" width="112" height="150" rx="5" transform="rotate(-7 122 97)"/><rect x="142" y="42" width="112" height="150" rx="5" transform="rotate(6 198 117)"/></g>
+    <g stroke="#0C3840" stroke-opacity=".22" stroke-width="7" stroke-linecap="round"><path d="M80 52l66-8M84 74l74-9M164 68l68 7M162 90l52 5"/></g>
+    <path style="fill:var(--fondo)" d="M24 122q-1-12 11-12h250q12 0 11 12l-10 108q-1 11-12 11H46q-11 0-12-11z"/>
+    <path fill="#fff" fill-opacity=".34" stroke="#fff" stroke-width="3" d="M24 122q-1-12 11-12h250q12 0 11 12l-10 108q-1 11-12 11H46q-11 0-12-11z"/>
+    <rect x="62" y="150" width="112" height="40" rx="6" fill="#fffaf1"/><path stroke="#0C3840" stroke-opacity=".45" stroke-width="6" stroke-linecap="round" d="M78 165h66M78 177h42"/>
+  </svg>
+</section>
 
-<section class="video" id="video"><div class="wrap">
-<div class="sh rv"><h2>Cómo se ve <span>una limpieza con control.</span></h2></div>
-<div class="vwrap rv">
-<video id="vid" controls preload="none" playsinline width="1920" height="1080" poster="PouchBrisa-oscuro.webp">
-<source src="PouchBrisa-video.mp4" type="video/mp4">
-Tu navegador no reproduce vídeo. <a href="PouchBrisa-video.mp4">Descarga el vídeo</a>.
-</video>
-</div>
-<p class="vlinks"><a href="PouchBrisa-reel.mp4">Versión vertical 9:16 para el móvil</a></p>
-</div></section>
+<section class="app">
+  <div class="fila">
+    <div><h2>Así es la app</h2><p>Capturas reales con datos ficticios.</p></div>
+    <div style="display:flex;flex-wrap:wrap;gap:.6rem">
+      <div class="grupo" data-k="vista" role="group" aria-label="Vista"><button type="button" data-v="resumen" aria-pressed="true">Resumen</button><button type="button" data-v="archivos" aria-pressed="false">Archivos</button></div>
+      <div class="grupo" data-k="tema" role="group" aria-label="Tema"><button type="button" data-v="claro" aria-pressed="true">Claro</button><button type="button" data-v="oscuro" aria-pressed="false">Oscuro</button></div>
+    </div>
+  </div>
+<div class="mesa" id="mesa">
+    <div class="camara">
+      <div class="mac"><picture><source id="captura-movil" media="(max-width:700px)" srcset="web/movil-resumen-claro.webp" width="720" height="720"><img id="captura" src="PouchBrisa.webp" width="1600" height="1088" loading="lazy" alt="Resumen de PouchBrisa con el espacio estimado y las cuatro categorías, en modo claro, con datos ficticios"></picture></div>
+      <div class="peana" aria-hidden="true"></div>
+      <img class="reflejo" id="reflejo" src="PouchBrisa.webp" width="1600" height="1088" loading="lazy" alt="" aria-hidden="true">
+      <img class="kibi-mesa" src="web/logo.svg" width="64" height="64" loading="lazy" alt="" aria-hidden="true">
+    </div>
+  </div>
+</section>
 
-<section class="s" id="flujo"><div class="wrap">
-<div class="sh rv"><h2>Tres pasos. <span>Ninguno ocurre sin ti.</span></h2><p>El análisis solo lee. El traslado solo mueve lo que has marcado. Entre una cosa y otra, decides tú.</p></div>
-<div class="flow">
-<article class="node rv"><span class="tag">Analizar</span><h3>Busca</h3><p>Pulsa <span class="kbd">⌘R</span>. Recorre cuatro carpetas y propone lo antiguo: 30 días desde la última modificación al principio, ajustable a 7, 14, 60 o 90.</p>
-<div class="widget"><div><span class="dot" style="background:var(--c1)"></span>Cachés de apps</div><div><span class="dot" style="background:var(--c2)"></span>Registros</div><div><span class="dot" style="background:var(--c3)"></span>Diagnósticos</div><div><span class="dot" style="background:var(--c4)"></span>Instaladores (desactivada al principio)</div></div></article>
-<div class="wire" aria-hidden="true"><svg class="h" viewBox="0 0 88 36"><path d="M0 8 C40 8 48 28 88 28"/></svg><svg class="v" viewBox="0 0 30 46"><path d="M15 0 V46"/></svg></div>
-<article class="node rv" style="--d:.12s"><span class="tag">Revisar</span><h3>Marca</h3><p>En <b>Archivos</b> buscas, ordenas por tamaño o fecha y marcas solo lo que reconoces. Nada viene marcado.</p>
-<div class="widget"><div><span class="ck on"></span>Caché de una app que ya no usas</div><div><span class="ck"></span>Preferencias o bases de datos: excluidas</div><div><span class="ck on"></span>Informe de error antiguo</div></div></article>
-<div class="wire" aria-hidden="true"><svg class="h" viewBox="0 0 88 36"><path d="M0 8 C40 8 48 28 88 28"/></svg><svg class="v" viewBox="0 0 30 46"><path d="M15 0 V46"/></svg></div>
-<article class="node rv" style="--d:.24s"><span class="tag">Papelera</span><h3>Confirma</h3><p>Pulsa <span class="kbd">A la Papelera…</span> y comprueba el recuento y el tamaño exactos. Los archivos quedan en la Papelera hasta que tú la vacíes desde Finder.</p>
-<div class="widget"><div><span class="ck on"></span>Se vuelve a comprobar cada archivo</div><div><span class="ck on"></span>Se compara después del traslado</div><div><span class="ck"></span>Vaciar la Papelera: nunca</div></div></article>
-</div>
-</div></section>
+<!-- Muro: sin WebGL es un mosaico que se desplaza en horizontal; con WebGL, galeria.js lo levanta en 3D. -->
+<section class="muro" id="muro" aria-labelledby="muro-titulo">
+  <div class="muro-cab">
+    <h2 id="muro-titulo">La app, hoja a hoja</h2>
+    <p>Mueve el muro y elige una hoja para verla de cerca. Son capturas reales con datos ficticios.</p>
+  </div>
+  <div class="muro-vano" id="muro-vano">
+    <ul class="muro-hojas" id="muro-hojas" aria-label="Vistas de la app">
+      <li data-p="resumen" style="--f:1;--s:29"><a href="web/muro-resumen.webp"><img src="web/muro-resumen.webp" width="1600" height="1088" loading="lazy" decoding="async" alt="Resumen con 247,28 MB estimados y las cuatro categorías"></a><p><b>Resumen</b> <span>El espacio estimado y de dónde sale.</span></p></li>
+      <li data-p="anillo" style="--f:1;--s:20"><a href="web/muro-anillo.webp"><img src="web/muro-anillo.webp" width="900" height="900" loading="lazy" decoding="async" alt="Anillo de colores con 247,28 MB estimados en el centro"></a><p><b>El anillo</b> <span>Cada color es una categoría. La cifra es una estimación hasta que vacías la Papelera.</span></p></li>
+      <li data-p="barras" style="--f:1;--s:36"><a href="web/muro-barras.webp"><img src="web/muro-barras.webp" width="1200" height="340" loading="lazy" decoding="async" alt="Gráfico de barras con el tamaño de cuatro limpiezas"></a><p><b>Barras de Actividad</b> <span>El tamaño de cada limpieza, comparado con las demás.</span></p></li>
+      <li data-p="archivos" style="--f:1;--s:29"><a href="web/muro-archivos.webp"><img src="web/muro-archivos.webp" width="1500" height="1020" loading="lazy" decoding="async" alt="Lista de archivos en modo oscuro con cuatro marcados"></a><p><b>Archivos, en oscuro</b> <span>Busca, ordena y marca lo que reconozcas.</span></p></li>
+      <li data-p="papelera" style="--f:1;--s:32"><a href="web/muro-papelera.webp"><img src="web/muro-papelera.webp" width="1000" height="260" loading="lazy" decoding="async" alt="Botones Desmarcar todo y A la Papelera"></a><p><b>A la Papelera…</b> <span>El aviso te enseña el recuento y el tamaño antes de mover nada.</span></p></li>
+      <li data-p="ajustes" style="--f:1;--s:20"><a href="web/muro-ajustes.webp"><img src="web/muro-ajustes.webp" width="912" height="926" loading="lazy" decoding="async" alt="Ajustes de apariencia: tema, fondo, brillo de color y densidad"></a><p><b>Apariencia</b> <span>Tema automático, claro u oscuro, fondo, color del brillo y densidad de la lista.</span></p></li>
+      <li data-p="degradado" style="--f:1;--s:29"><a href="web/muro-degradado.webp"><img src="web/muro-degradado.webp" width="1500" height="1020" loading="lazy" decoding="async" alt="Resumen con fondo degradado y brillo violeta"></a><p><b>Fondo degradado</b> <span>El Resumen sin el paisaje. También hay un fondo liso.</span></p></li>
+      <li data-p="lista" style="--f:2;--s:29"><a href="web/muro-lista.webp"><img src="web/muro-lista.webp" width="1500" height="1020" loading="lazy" decoding="async" alt="Lista de archivos compacta, sin nada marcado"></a><p><b>Lista compacta</b> <span>Cada archivo ocupa una sola línea.</span></p></li>
+      <li data-p="fila" style="--f:2;--s:36"><a href="web/muro-fila.webp"><img src="web/muro-fila.webp" width="1100" height="408" loading="lazy" decoding="async" alt="Tres archivos de la lista; region-norte.tiles está marcado"></a><p><b>Un archivo de cerca</b> <span>Nombre, carpeta y casilla. Solo se mueve lo que marcas.</span></p></li>
+      <li data-p="paisaje" style="--f:2;--s:29"><a href="web/muro-paisaje.webp"><img src="web/muro-paisaje.webp" width="1500" height="1020" loading="lazy" decoding="async" alt="Resumen en modo oscuro con montañas y luna de fondo"></a><p><b>Fondo paisaje</b> <span>Con el tema oscuro y el brillo ámbar.</span></p></li>
+      <li data-p="muestras" style="--f:2;--s:32"><a href="web/muro-muestras.webp"><img src="web/muro-muestras.webp" width="900" height="190" loading="lazy" decoding="async" alt="Cuatro muestras de color y la opción sin brillo"></a><p><b>Color del brillo</b> <span>Se cambia en Ajustes, dentro de Apariencia.</span></p></li>
+      <li data-p="actividad" style="--f:2;--s:34"><a href="web/muro-actividad.webp"><img src="web/muro-actividad.webp" width="1500" height="840" loading="lazy" decoding="async" alt="Actividad con seis limpiezas y su gráfico de barras"></a><p><b>Actividad</b> <span>El historial guarda fecha, recuento y tamaño. Sin nombres ni rutas.</span></p></li>
+      <li data-p="categorias" style="--f:2;--s:27"><a href="web/muro-categorias.webp"><img src="web/muro-categorias.webp" width="1000" height="732" loading="lazy" decoding="async" alt="Categorías con el número de archivos y el tamaño de cada una"></a><p><b>Las cuatro categorías</b> <span>Cachés, registros, diagnósticos e instaladores, cada una con su recuento.</span></p></li>
+    </ul>
+  </div>
+  <dialog class="visor" id="visor" aria-labelledby="visor-nombre" aria-describedby="visor-frase">
+    <div class="visor-marco"><div class="visor-hoja"><img id="visor-img" src="web/logo.svg" width="1600" height="1088" alt=""></div></div>
+    <div class="visor-texto"><h3 id="visor-nombre">Vista</h3><p id="visor-frase"></p><button class="boton" id="visor-cierra" type="button" autofocus>Cerrar</button></div>
+  </dialog>
+</section>
 
-<section class="s" id="categorias" style="background:var(--soft)"><div class="wrap">
-<div class="sh rv"><h2>Cuatro categorías. <span>Cada una con su carpeta.</span></h2><p>Elige una para ver dónde mira y qué excluye. La antigüedad no prueba que un archivo sobre: algunas apps guardan contenido sin conexión en su caché.</p></div>
-<div class="ringrow">
-<div class="ring rv" id="ring">
-<svg viewBox="0 0 220 220" role="img" aria-label="Anillo con las cuatro categorías: cachés, registros, diagnósticos e instaladores">
-<circle class="t" cx="110" cy="110" r="80"/>
-<g transform="rotate(-90 110 110)" id="segs"></g>
-</svg>
-<div class="ringc"><b id="rc-n">4</b><span id="rc-t">categorías que revisas tú</span></div>
-</div>
-<div class="cats" id="cats" role="group" aria-label="Categorías">
-<button class="cat rv" type="button" style="--cc:var(--c1)" data-i="0" aria-pressed="false"><i></i><b>Cachés de apps</b><span><code>~/Library/Caches</code></span><span class="more">Archivos sueltos. Excluye bases de datos, preferencias, bloqueos y llaveros.</span></button>
-<button class="cat rv" type="button" style="--cc:var(--c2);--d:.08s" data-i="1" aria-pressed="false"><i></i><b>Registros</b><span><code>~/Library/Logs</code></span><span class="more">Archivos .log y .log.gz, salvo la carpeta de diagnósticos de primer nivel.</span></button>
-<button class="cat rv" type="button" style="--cc:var(--c3);--d:.16s" data-i="2" aria-pressed="false"><i></i><b>Diagnósticos</b><span><code>~/Library/Logs/DiagnosticReports</code></span><span class="more">Informes .ips, .crash, .hang, .spin y .diag.</span></button>
-<button class="cat rv" type="button" style="--cc:var(--c4);--d:.24s" data-i="3" aria-pressed="false"><i></i><b>Instaladores</b><span><code>~/Downloads</code></span><span class="more">Solo .dmg y .pkg del primer nivel. Desactivada al principio; macOS te pedirá permiso para leer Descargas.</span></button>
-</div>
-</div>
-</div></section>
+<section class="nunca" id="nunca">
+  <h2>Lo que no toca</h2>
+  <p class="grande">Aunque sople, esto se queda en su sitio.</p>
+  <ul>
+    <li><h3>Tu Papelera</h3><p>Lo que mueves se queda ahí hasta que tú la vacíes en Finder. Hasta entonces no se libera espacio.</p></li>
+    <li><h3>Lo que no ves</h3><p>Si una búsqueda oculta algo que habías marcado, el botón se bloquea hasta que revises toda la selección.</p></li>
+    <li><h3>Un archivo que ha cambiado</h3><p>Antes de mover repite las comprobaciones. Si el tamaño, la fecha o el propio archivo no coinciden, lo deja donde está.</p></li>
+    <li><h3>Archivos de otros</h3><p>Omite los de otros usuarios y discos, los enlaces, los paquetes y los elementos ocultos o bloqueados.</p></li>
+    <li><h3>La red</h3><p>No se conecta a nada, no tiene telemetría y no deja servicios en segundo plano.</p></li>
+    <li><h3>Nombres en el historial</h3><p>Guarda fecha, recuento y tamaño de hasta 30 limpiezas. Sin nombres ni rutas, y puedes borrarlo.</p></li>
+  </ul>
+</section>
 
-<section class="s" id="mundos"><div class="wrap">
-<div class="sh rv"><h2>Tu ventana, <span>a tu manera.</span></h2><p>En Ajustes, la pestaña Apariencia cambia el tema, el fondo y el color del brillo, y se aplica al momento. Pruébalo aquí.</p></div>
-<div class="worlds">
-<div class="rv">
-<div class="stage" id="stage" data-tema="oscuro" data-fondo="paisaje" data-gl="verde" data-vista="resumen">
-<div class="bgl bg-deg"></div><div class="bgl bg-pai"></div>
-<div class="shots">
-<img class="i1" src="PouchBrisa.webp" width="1600" height="1088" loading="lazy" alt="Resumen de PouchBrisa en modo claro">
-<img class="i2" src="PouchBrisa-oscuro.webp" width="1600" height="1088" loading="lazy" alt="Resumen de PouchBrisa en modo oscuro">
-<img class="i3" src="PouchBrisa-archivos.webp" width="1600" height="1088" loading="lazy" alt="Lista de archivos de PouchBrisa en modo claro con cuatro archivos marcados">
-<img class="i4" src="PouchBrisa-archivos-oscuro.webp" width="1600" height="1088" loading="lazy" alt="Lista de archivos de PouchBrisa en modo oscuro con cuatro archivos marcados">
-</div></div>
-<p class="note">Las capturas son reales y con datos ficticios. El fondo y el brillo de este escenario son una recreación del ajuste, no una captura.</p>
-</div>
-<div class="ctl rv" style="--d:.1s" id="ctl">
-<fieldset><legend>Vista</legend><div class="seg-b" data-k="vista"><button class="opt" type="button" data-v="resumen" aria-pressed="true">Resumen</button><button class="opt" type="button" data-v="archivos" aria-pressed="false">Archivos</button></div></fieldset>
-<fieldset><legend>Tema</legend><div class="seg-b" data-k="tema"><button class="opt" type="button" data-v="auto" aria-pressed="false">Automático</button><button class="opt" type="button" data-v="claro" aria-pressed="false">Claro</button><button class="opt" type="button" data-v="oscuro" aria-pressed="true">Oscuro</button></div></fieldset>
-<fieldset><legend>Fondo</legend><div class="seg-b" data-k="fondo"><button class="opt" type="button" data-v="paisaje" aria-pressed="true">Paisaje</button><button class="opt" type="button" data-v="degradado" aria-pressed="false">Degradado</button><button class="opt" type="button" data-v="liso" aria-pressed="false">Liso</button></div></fieldset>
-<fieldset><legend>Brillo</legend><div class="seg-b" data-k="gl"><button class="opt" type="button" data-v="verde" aria-pressed="true"><span class="sw" style="background:#6fc2c6"></span>Verde azulado</button><button class="opt" type="button" data-v="azul" aria-pressed="false"><span class="sw" style="background:#4A8DF0"></span>Azul</button><button class="opt" type="button" data-v="violeta" aria-pressed="false"><span class="sw" style="background:#9b78e6"></span>Violeta</button><button class="opt" type="button" data-v="ambar" aria-pressed="false"><span class="sw" style="background:#eaaa32"></span>Ámbar</button></div></fieldset>
-</div>
-</div>
-</div></section>
+<section class="vid">
+  <h2>Mírala en acción</h2>
+  <p class="grande">Un minuto y medio, desde el análisis hasta la Papelera.</p>
+  <video controls preload="none" playsinline width="1920" height="1080" poster="PouchBrisa-poster.jpg" aria-label="Vídeo de PouchBrisa"><source src="PouchBrisa-video.mp4" type="video/mp4">Tu navegador no reproduce vídeo. <a href="PouchBrisa-video.mp4">Descarga el vídeo</a>.</video>
+  <p><a href="PouchBrisa-reel.mp4">Ver la versión vertical</a></p>
+</section>
 
-<section class="s sec" id="seguridad"><div class="wrap">
-<div class="sh rv"><h2>Lo que PouchBrisa <span>nunca toca.</span></h2><p>Una limpieza solo es buena si el riesgo es mover algo que no elegiste. Por eso la app es estricta con lo que ignora.</p></div>
-<div class="grid3">
-<article class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></div><h3>No vacía la Papelera</h3><p>Todo lo movido sigue ahí hasta que vacíes tú la Papelera desde Finder. El espacio es una estimación hasta entonces.</p></article>
-<article class="card rv" style="--d:.06s"><div class="ic"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/><path d="M4 4l16 16"/></svg></div><h3>Ignora los enlaces</h3><p>Se omiten enlaces simbólicos y físicos, paquetes, elementos ocultos o bloqueados.</p></article>
-<article class="card rv" style="--d:.12s"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6"/></svg></div><h3>Solo tus archivos</h3><p>Se dejan los archivos de otros usuarios y los de otros discos. Solo cuatro carpetas de tu usuario.</p></article>
-<article class="card rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></div><h3>Lo visible es lo que se mueve</h3><p>La confirmación muestra el recuento y el tamaño exactos. Si la búsqueda oculta algo marcado, el botón se bloquea hasta que pulses Ver toda la selección.</p></article>
-<article class="card rv" style="--d:.06s"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 7.6-8 9-4.8-1.4-8-4.5-8-9V6z"/></svg></div><h3>Sin red ni telemetría</h3><p>El análisis es local. No usa la red, no tiene telemetría ni tareas programadas ni servicios de inicio.</p></article>
-<article class="card rv" style="--d:.12s"><div class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></div><h3>Actividad sin nombres</h3><p>Guarda hasta 30 limpiezas con fecha, recuento y tamaño, sin nombres ni rutas. Puedes borrarlas desde la app.</p></article>
-</div>
-<div class="tl rv" id="tl">
-<div data-n="1"><h3>Antes</h3><p>Se repiten las comprobaciones del análisis y se compara el inodo, el tamaño y la fecha. Si algo difiere, el archivo se deja.</p></div>
-<div data-n="2"><h3>Durante</h3><p>El sistema mueve el archivo a la Papelera con la función propia de macOS.</p></div>
-<div data-n="3"><h3>Después</h3><p>Se comprueba que el de la Papelera es el mismo. Si otro ocupó su sitio, se devuelve sin sobrescribir nada.</p></div>
-</div>
-</div></section>
+<section class="cifras" id="cifras">
+  <h2>Busca entre 300.000 archivos en 39 ms</h2>
+  <table>
+    <thead><tr><th scope="col">Archivos</th><th scope="col">Buscar</th><th scope="col">Ordenar por nombre</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">10.000</th><td data-t="Buscar"><span style="--w:.005">1 ms</span></td><td data-t="Ordenar por nombre"><span style="--w:.014">3 ms</span></td></tr>
+      <tr><th scope="row">100.000</th><td data-t="Buscar"><span style="--w:.057">12 ms</span></td><td data-t="Ordenar por nombre"><span style="--w:.297">62 ms</span></td></tr>
+      <tr><th scope="row">300.000</th><td data-t="Buscar"><span style="--w:.187">39 ms</span></td><td data-t="Ordenar por nombre"><span style="--w:1">209 ms</span></td></tr>
+    </tbody>
+  </table>
+  <p>Mediana de tres repeticiones con archivos ficticios. Depende del equipo. <a href="datos/rendimiento.csv">Datos en CSV</a> y <a href="informe.html#s4">método en el informe</a>.</p>
+</section>
 
-<section class="s" id="rendimiento"><div class="wrap">
-<div class="sh rv"><h2>Con 300.000 archivos, <span>sigue al ritmo de tus dedos.</span></h2><p>Mediciones históricas de la versión 0.3.0, previas al motor Rust. Medianas de tres repeticiones con archivos ficticios y compilación de publicación. Los tiempos dependen del equipo.</p></div>
-<div class="nums">
-<div class="num rv"><b><span data-count="300000">300.000</span></b><span>archivos ficticios en la prueba más grande</span></div>
-<div class="num rv" style="--d:.06s"><b><span data-count="39">39</span> ms</b><span>buscar entre ellos</span></div>
-<div class="num rv" style="--d:.12s"><b><span data-count="209">209</span> ms</b><span>ordenar por nombre</span></div>
-<div class="num rv" style="--d:.18s"><b><span data-count="19">19</span></b><span>pruebas: 18 superadas y 1 medición opcional</span></div>
-</div>
-<div class="bars rv" id="bars">
-<h3>Búsqueda y orden por nombre, en milisegundos</h3>
-<div class="lg"><span>Búsqueda</span><span>Orden por nombre</span></div>
-<div class="brow"><b>10.000</b><div class="bl"><div><i style="--w:.005"></i><em>1 ms</em></div><div><i style="--w:.014"></i><em>3 ms</em></div></div></div>
-<div class="brow"><b>100.000</b><div class="bl"><div><i style="--w:.057"></i><em>12 ms</em></div><div><i style="--w:.297"></i><em>62 ms</em></div></div></div>
-<div class="brow"><b>300.000</b><div class="bl"><div><i style="--w:.187"></i><em>39 ms</em></div><div><i style="--w:1"></i><em>209 ms</em></div></div></div>
-<p class="note" style="margin:0">Datos completos en <a href="datos/rendimiento.csv">rendimiento.csv</a> y método en el <a href="informe.html#s4">informe técnico</a>.</p>
-</div>
-</div></section>
+<section class="instala" id="instalar">
+  <h2>Instálala en tres pasos</h2>
+  <ol class="pasos">
+    <li><div class="papel" aria-hidden="true"><b>PouchBrisa-Mac.zip</b></div><div class="frente"><h3>Descarga y descomprime</h3><p>Haz doble clic en el ZIP. Necesitas macOS 14 o posterior, con chip de Apple o Intel.</p></div></li>
+    <li><div class="papel" aria-hidden="true"><img src="web/logo.svg" width="64" height="64" loading="lazy" alt=""><b>PouchBrisa</b></div><div class="frente"><h3>Muévela a Aplicaciones</h3><p>Ábrela desde ahí.</p></div></li>
+    <li><div class="papel" aria-hidden="true"><kbd>⌘</kbd><kbd>R</kbd></div><div class="frente"><h3>Analiza y revisa</h3><p>Pulsa ⌘R y marca solo lo que reconozcas. Usa tus apps un día antes de vaciar la Papelera.</p></div></li>
+  </ol>
+  <p class="aviso"><b>Es una beta con firma local.</b> No tiene firma Developer ID ni notarización de Apple. Si macOS la bloquea, compílala con <code>bash build.sh</code> o mira cómo <a href="https://support.apple.com/es-es/guide/mac-help/mh40616/mac">abrir apps de desarrolladores no identificados</a>. No desactives Gatekeeper.</p>
+  <div class="enlaces"><a class="boton" href="https://github.com/AlessioGonzalez/PouchBrisa/releases/latest/download/PouchBrisa-Mac.zip">Descargar la beta 0.3.1</a><a href="https://github.com/AlessioGonzalez/PouchBrisa/blob/main/docs/instalacion.md">Guía de instalación</a><a href="https://github.com/AlessioGonzalez/PouchBrisa">Código en GitHub</a></div>
+</section>
 
-<section class="s" style="background:var(--soft)" id="capturas"><div class="wrap">
-<div class="sh rv"><h2>Claro u oscuro, <span>siempre legible.</span></h2><p>Se adapta al tema de tu Mac. Las capturas usan datos ficticios.</p></div>
-<div class="shots2">
-<figure class="shot rv" data-par="0.04" style="margin:0"><picture><source media="(prefers-color-scheme:dark)" srcset="PouchBrisa-oscuro.webp"><img src="PouchBrisa.webp" width="1600" height="1088" loading="lazy" alt="Resumen con el espacio estimado y las cuatro categorías"></picture><h3>Resumen <span>· espacio estimado y categorías</span></h3></figure>
-<figure class="shot rv" data-par="-0.04" style="margin:0;--d:.12s"><picture><source media="(prefers-color-scheme:dark)" srcset="PouchBrisa-archivos-oscuro.webp"><img src="PouchBrisa-archivos.webp" width="1600" height="1088" loading="lazy" alt="Lista de archivos con cuatro archivos marcados para enviar a la Papelera"></picture><h3>Archivos <span>· busca, ordena y marca</span></h3></figure>
-</div>
-</div></section>
+<section class="dudas">
+  <div class="dudas-cab"><h2>Preguntas</h2><img src="web/logo.svg" width="64" height="64" loading="lazy" alt="" aria-hidden="true"></div>
+  <div>
+  <details><summary>¿Es seguro quitar cachés y registros?</summary><p>Que un archivo sea antiguo no prueba que sobre. Algunas apps guardan contenido sin conexión en su caché y otras lo volverán a descargar. Por eso revisas cada archivo.</p></details>
+  <details><summary>¿Qué permisos pide?</summary><p>Ninguno, salvo que actives Instaladores: entonces macOS te pide permiso para leer Descargas.</p></details>
+  <details><summary>¿Cómo la desinstalo?</summary><p>Muévela a la Papelera. No instala nada más. El historial está en sus preferencias y puedes borrarlo antes desde la app.</p></details>
+  <details><summary>¿Qué falta por validar?</summary><p>VoiceOver, el teclado y la Papelera real en sesión gráfica. Lo cuenta el <a href="informe.html">informe técnico</a>.</p></details>
+  </div>
+</section>
+<section class="familia" data-actual="brisa" aria-labelledby="familia-titulo">
+<h2 class="familia-titulo" id="familia-titulo"><span>Cuatro cartas,</span> <span>una casa</span></h2>
+<ul class="familia-mano">
+<li><a class="familia-carta" data-web="cerebro" href="https://alessiogonzalez.github.io/PouchCerebro/"><span class="familia-naipe"><svg viewBox="0 0 400 560" aria-hidden="true" focusable="false"><path d="M58 22h284a36 36 0 0 0 36 36v444a36 36 0 0 0-36 36H58a36 36 0 0 0-36-36V58a36 36 0 0 0 36-36z" stroke-width="1.6"/><path d="M172 232h56a10 10 0 0 1 10 10v104a18 18 0 0 1-18 18h-40a18 18 0 0 1-18-18V242a10 10 0 0 1 10-10z" stroke-width="4"/><path d="M177 232v-40a5 5 0 0 1 5-5h36a5 5 0 0 1 5 5v40" stroke-width="3.4"/><path d="M187 200h9v13h-9zM204 200h9v13h-9z" stroke-width="2"/><path d="M172 248h56M174 344h52" stroke-width="1.2"/><path d="M186 298a14 14 0 1 0 28 0a14 14 0 1 0 -28 0z" stroke-width="2"/><path d="M196 298a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z" stroke-width="4"/><path d="M64.9 338.3A148 52 -24.064227395494573 1 0 335.1 217.7A148 52 -24.064227395494573 1 0 64.9 338.3" stroke-width="1.8"/><path d="M77.9 190.8A150 46 35.523383298111035 1 0 322.1 365.2A150 46 35.523383298111035 1 0 77.9 190.8" stroke-width="1.4"/><path d="M82.6 266.2A118 40 5.729577951308232 1 0 317.4 289.8A118 40 5.729577951308232 1 0 82.6 266.2" stroke-width="1"/><path d="M328 222a8 8 0 1 0 16 0a8 8 0 1 0 -16 0z" stroke-width="3"/><path d="M67 214a5 5 0 1 0 10 0a5 5 0 1 0 -10 0z" stroke-width="3"/><path d="M314 372a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z" stroke-width="3"/><path d="M83 352a9 9 0 1 0 18 0a9 9 0 1 0 -18 0z" stroke-width="2.4"/><path d="M96 132q1.68 12.32 14 14q-12.32 1.68 -14 14q-1.68 -12.32 -14 -14q12.32 -1.68 14 -14zM312 131q1.08 7.92 9 9q-7.92 1.08 -9 9q-1.08 -7.92 -9 -9q7.92 -1.08 9 -9zM130 422q0.96 7.04 8 8q-7.04 0.96 -8 8q-0.96 -7.04 -8 -8q7.04 -0.96 8 -8zM282 407q1.56 11.44 13 13q-11.44 1.56 -13 13q-1.56 -11.44 -13 -13q11.44 -1.56 13 -13zM56 290q0.72 5.28 6 6q-5.28 0.72 -6 6q-0.72 -5.28 -6 -6q5.28 -0.72 6 -6z" stroke-width="1.8"/><path d="M96 146L150 128L232 140L312 140M130 430L204 452L282 420" stroke-width="0.9"/><text transform="translate(55 56) rotate(90)">Cerebro</text><text transform="translate(345 504) rotate(-90)">Cerebro</text></svg></span><span class="familia-nombre">PouchCerebro</span> <span class="familia-frase">Tu Obsidian en un USB, con las notas como universo 3D.</span></a></li>
+<li><a class="familia-carta" data-web="kit" href="https://alessiogonzalez.github.io/PouchKit/"><span class="familia-naipe"><svg viewBox="0 0 400 560" aria-hidden="true" focusable="false"><path d="M58 22h284a36 36 0 0 0 36 36v444a36 36 0 0 0-36 36H58a36 36 0 0 0-36-36V58a36 36 0 0 0 36-36z" stroke-width="1.6"/><path d="M88 300a112 46 0 1 0 224 0a112 46 0 1 0 -224 0z" stroke-width="3.4"/><path d="M88 300v34c0 25 50 46 112 46s112-21 112-46v-34" stroke-width="3.4"/><path d="M122 270a78 32 0 1 0 156 0a78 32 0 1 0 -156 0z" stroke-width="3.4"/><path d="M122 270v24c0 18 35 32 78 32s78-14 78-32v-24" stroke-width="2.4"/><path d="M146 266a54 21 0 1 0 108 0a54 21 0 1 0 -108 0z" stroke-width="1.4"/><path d="M96 318v26M112 330v30M132 340v30M156 347v30M244 347v30M268 340v30M288 330v30M304 318v26" stroke-width="1"/><path d="M105.2 247.0L51.8 238.5M109.1 231.0L78.5 220.5M115.8 215.9L68.4 190.0M124.9 202.2L99.6 182.0M136.2 190.2L100.4 149.9M149.5 180.4L132.4 152.8M164.2 172.9L144.0 122.8M179.9 168.1L173.1 136.4M196.3 166.1L194.2 112.1M212.7 166.8L217.0 134.7M228.8 170.4L245.0 118.9M244.1 176.7L258.9 147.9M258.0 185.5L290.6 142.5M270.2 196.5L293.9 174.5M280.4 209.5L325.6 180.0M288.2 224.0L317.9 211.2M293.4 239.7L345.9 227.1" stroke-width="2.2"/><path d="M180 254l40 24M220 254l-40 24" stroke-width="5"/><path d="M88 420h224M118 434h164M150 448h100" stroke-width="1.2"/><text transform="translate(55 56) rotate(90)">Kit</text><text transform="translate(345 504) rotate(-90)">Kit</text></svg></span><span class="familia-nombre">PouchKit</span> <span class="familia-frase">Un clic en el botón rojo sale de toda la app.</span></a></li>
+<li><a class="familia-carta" data-web="brisa" href="https://alessiogonzalez.github.io/PouchBrisa/"><span class="familia-naipe"><svg viewBox="0 0 400 560" aria-hidden="true" focusable="false"><path d="M58 22h284a36 36 0 0 0 36 36v444a36 36 0 0 0-36 36H58a36 36 0 0 0-36-36V58a36 36 0 0 0 36-36z" stroke-width="1.6"/><path d="M70 232h170c34 0 46-22 40-40-7-22-42-24-50-2-4 12 6 22 17 18" stroke-width="4"/><path d="M84 250h178c46 0 70 24 62 52-9 30-52 30-60 4-5-17 10-30 24-23" stroke-width="4"/><path d="M70 268h120c28 0 40 20 32 36-9 17-34 13-34-4" stroke-width="3"/><path d="M92 214h112M104 196h70M96 286h66M110 304h48M76 322h98c24 0 36 14 32 30-6 20-34 20-36 0" stroke-width="1.8"/><path d="M150 392c20-30 60-6 100-28l-8 26 22 10c-42 22-78-6-106 20z" stroke-width="3"/><path d="M164 396c18-14 48 0 74-14M172 408c20-10 44 2 68-6" stroke-width="1.1"/><path d="M122 150q10 6 8 20q-12-8-8-20zM296 356q14 0 20 12q-16 4-20-12zM298 142q4 12-6 20q-6-12 6-20z" stroke-width="2"/><text transform="translate(55 56) rotate(90)">Brisa</text><text transform="translate(345 504) rotate(-90)">Brisa</text></svg></span><span class="familia-nombre">PouchBrisa</span> <span class="familia-frase">Limpia tu Mac, solo lo que tú marques.</span></a></li>
+<li><a class="familia-carta" data-web="voz" href="https://alessiogonzalez.github.io/pouchvoice/"><span class="familia-naipe"><svg viewBox="0 0 400 560" aria-hidden="true" focusable="false"><path d="M58 22h284a36 36 0 0 0 36 36v444a36 36 0 0 0-36 36H58a36 36 0 0 0-36-36V58a36 36 0 0 0 36-36z" stroke-width="1.6"/><path d="M144 280a56 56 0 1 0 112 0a56 56 0 1 0 -112 0z" stroke-width="3.4"/><path d="M154 280a46 46 0 1 0 92 0a46 46 0 1 0 -92 0z" stroke-width="1"/><path d="M186 262v36M200 248v64M214 264v32" stroke-width="6"/><path d="M270.0 280.0L318.0 280.0M269.7 286.1L298.4 288.6M268.9 292.2L316.2 300.5M267.6 298.1L295.4 305.6M265.8 303.9L310.9 320.4M263.4 309.6L289.5 321.8M260.6 315.0L302.2 339.0M257.3 320.2L280.9 336.7M253.6 325.0L290.4 355.8M249.5 329.5L269.9 349.9M245.0 333.6L275.8 370.4M240.2 337.3L256.7 360.9M235.0 340.6L259.0 382.2M229.6 343.4L241.8 369.5M223.9 345.8L240.4 390.9M218.1 347.6L225.6 375.4M212.2 348.9L220.5 396.2M206.1 349.7L208.6 378.4M200.0 350.0L200.0 398.0M193.9 349.7L191.4 378.4M187.8 348.9L179.5 396.2M181.9 347.6L174.4 375.4M176.1 345.8L159.6 390.9M170.4 343.4L158.2 369.5M165.0 340.6L141.0 382.2M159.8 337.3L143.3 360.9M155.0 333.6L124.2 370.4M150.5 329.5L130.1 349.9M146.4 325.0L109.6 355.8M142.7 320.2L119.1 336.7M139.4 315.0L97.8 339.0M136.6 309.6L110.5 321.8M134.2 303.9L89.1 320.4M132.4 298.1L104.6 305.6M131.1 292.2L83.8 300.5M130.3 286.1L101.6 288.6M130.0 280.0L82.0 280.0M130.3 273.9L101.6 271.4M131.1 267.8L83.8 259.5M132.4 261.9L104.6 254.4M134.2 256.1L89.1 239.6M136.6 250.4L110.5 238.2M139.4 245.0L97.8 221.0M142.7 239.8L119.1 223.3M146.4 235.0L109.6 204.2M150.5 230.5L130.1 210.1M155.0 226.4L124.2 189.6M159.8 222.7L143.3 199.1M165.0 219.4L141.0 177.8M170.4 216.6L158.2 190.5M176.1 214.2L159.6 169.1M181.9 212.4L174.4 184.6M187.8 211.1L179.5 163.8M193.9 210.3L191.4 181.6M200.0 210.0L200.0 162.0M206.1 210.3L208.6 181.6M212.2 211.1L220.5 163.8M218.1 212.4L225.6 184.6M223.9 214.2L240.4 169.1M229.6 216.6L241.8 190.5M235.0 219.4L259.0 177.8M240.2 222.7L256.7 199.1M245.0 226.4L275.8 189.6M249.5 230.5L269.9 210.1M253.6 235.0L290.4 204.2M257.3 239.8L280.9 223.3M260.6 245.0L302.2 221.0M263.4 250.4L289.5 238.2M265.8 256.1L310.9 239.6M267.6 261.9L295.4 254.4M268.9 267.8L316.2 259.5M269.7 273.9L298.4 271.4" stroke-width="1.8"/><path d="M70 280a130 130 0 1 0 260 0a130 130 0 1 0 -260 0z" stroke-width="1.2"/><path d="M60 280a140 140 0 1 0 280 0a140 140 0 1 0 -280 0z" stroke-width="3"/><path d="M60 280c8-40 8-40 16 0s8 40 16 0M308 280c8-40 8-40 16 0s8 40 16 0" stroke-width="2.4"/><path d="M110 440q22-18 45 0t45 0t45 0t45 0" stroke-width="2"/><path d="M130 456q17-12 35 0t35 0t35 0t35 0" stroke-width="1"/><text transform="translate(55 56) rotate(90)">Voz</text><text transform="translate(345 504) rotate(-90)">Voz</text></svg></span><span class="familia-nombre">PouchVoice</span> <span class="familia-frase">Estudio de voz local para tu Mac.</span></a></li>
+</ul>
+<p class="familia-aqui" aria-hidden="true">Estás aquí</p>
+<p class="familia-pie" aria-hidden="true" data-base="Pulsa una carta para abrir su web.">Pulsa una carta para abrir su web.</p>
+</section>
 
-<section class="s" id="instalar"><div class="wrap">
-<div class="sh rv"><h2>En tu Mac <span>en un minuto.</span></h2></div>
-<div class="steps">
-<article class="card rv"><h3>Compila en tu Mac</h3><p>Prepara Xcode y Rust siguiendo la guía. Ejecuta <code>bash build.sh</code> en el proyecto para generar PouchBrisa.app.</p></article>
-<article class="card rv" style="--d:.08s"><h3>Muévela a Aplicaciones</h3><p>Arrástrala a Aplicaciones y ábrela desde ahí. Si activas Instaladores, macOS te pedirá permiso para leer Descargas.</p></article>
-<article class="card rv" style="--d:.16s"><h3>Analiza y revisa</h3><p>Pulsa Analizar (⌘R). Marca solo lo que reconozcas, cierra antes las apps afectadas y confirma. Usa tus apps un día antes de vaciar la Papelera.</p></article>
-</div>
-<div class="callout rv"><b>Beta con firma local.</b> No tiene firma Developer ID ni notarización de Apple. Si macOS la bloquea, compílala tú con <code>bash build.sh</code> siguiendo la guía de instalación o consulta cómo <a href="https://support.apple.com/es-es/guide/mac-help/mh40616/mac">abrir apps de desarrolladores no identificados</a>. No desactives Gatekeeper.</div>
-<div class="ctab"><a class="btn btn-p light-btn" href="https://github.com/AlessioGonzalez/PouchBrisa/blob/main/docs/instalacion.md#compilar-el-código">Compilar en tu Mac</a><a class="btn" style="border-color:var(--line);color:var(--ink)" href="https://github.com/AlessioGonzalez/PouchBrisa/blob/main/docs/instalacion.md">Guía de instalación</a><a class="btn" style="border-color:var(--line);color:var(--ink)" href="https://github.com/AlessioGonzalez/PouchBrisa">Código en GitHub</a></div>
-</div></section>
-
-<section class="s" id="faq" style="background:var(--soft)"><div class="wrap">
-<div class="sh rv"><h2>Lo que <span>se suele preguntar.</span></h2></div>
-<div class="faq rv">
-<details><summary>¿Borra algo por su cuenta?</summary><p>No. Analizar solo lee. Únicamente envía a la Papelera lo que tú marcas y confirmas, y nunca la vacía.</p></details>
-<details><summary>¿Libera espacio al momento?</summary><p>No. El espacio que muestra es una estimación: se libera cuando vacías la Papelera desde Finder. Hasta entonces puedes recuperar cualquier archivo.</p></details>
-<details><summary>¿Es seguro quitar cachés y registros?</summary><p>La antigüedad no prueba que un archivo sobre. Algunas apps guardan contenido sin conexión en su caché y otras lo volverán a descargar. Por eso revisas cada archivo antes de mover nada.</p></details>
-<details><summary>¿Envía datos a algún sitio?</summary><p>No. El análisis es local. Los perfiles opcionales guardan rutas en el Mac y permiten programar avisos. La Actividad guarda fecha, recuento y tamaño, sin nombres ni rutas.</p></details>
-<details><summary>¿Qué permisos pide?</summary><p>macOS puede pedir acceso a las carpetas elegidas y permiso para los recordatorios opcionales.</p></details>
-<details><summary>¿En qué Macs funciona?</summary><p>En macOS 14 o posterior, con chip de Apple o Intel: la compilación es universal.</p></details>
-<details><summary>¿Cómo la desinstalo?</summary><p>Muévela a la Papelera. No instala servicios de inicio. El historial de Actividad vive en sus preferencias y puedes borrarlo antes desde la propia app.</p></details>
-<details><summary>¿Hay algo pendiente de validar?</summary><p>Sí: VoiceOver, el teclado y la Papelera real en sesión gráfica están pendientes de validación manual. Lo cuenta el <a href="informe.html">informe técnico</a>.</p></details>
-</div>
-</div></section>
-
-<section class="closer"><div class="wrap">
-<h2>Revisa antes de mover. <span style="color:#8fd3d6">Decide tú.</span></h2>
-<p>Gratis, de código abierto y sin que nada salga de tu Mac.</p>
-<div class="cta" style="margin:0"><a class="btn btn-p" href="https://github.com/AlessioGonzalez/PouchBrisa/blob/main/docs/instalacion.md#compilar-el-código">Compilar en tu Mac</a><a class="btn btn-g" href="informe.html">Leer el informe técnico</a></div>
-</div></section>
 </main>
 
-<footer><div class="wrap">
-<div class="fam"><img src="PouchBrisa-icono.png" width="28" height="28" alt=""><span>PouchBrisa, de la familia Pouch · Alessio Gonzalez · 2026 · Licencia MIT · Proyecto independiente de Apple</span></div>
-<nav aria-label="Pie"><a href="informe.html">Informe técnico</a><a href="https://github.com/AlessioGonzalez/PouchBrisa">GitHub</a><a href="datos/rendimiento.csv">Datos</a></nav>
-</div></footer>
-
-<script>
-(function(){
-var d=document,root=d.documentElement;root.classList.add('js');
-var rm=matchMedia('(prefers-reduced-motion:reduce)');
-var $=function(s,c){return(c||d).querySelector(s)},$$=function(s,c){return Array.prototype.slice.call((c||d).querySelectorAll(s))};
-
-/* video: usa el póster real cuando exista */
-var vid=$('#vid'),pi=new Image();pi.onload=function(){vid.poster='PouchBrisa-poster.jpg'};pi.src='PouchBrisa-poster.jpg';
-
-
-/* revelados */
-var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);if(e.target.id==='bars'||e.target.classList.contains('nums')){}}})},{threshold:.15});
-$$('.rv,#ring,#bars,#tl').forEach(function(el){io.observe(el)});
-
-/* anillo de categorías */
-var C=2*Math.PI*80,len=C/4-9,cols=['var(--c1)','var(--c2)','var(--c3)','var(--c4)'],names=['Cachés de apps','Registros','Diagnósticos','Instaladores'],g=$('#segs'),segs=[];
-for(var i=0;i<4;i++){var c=d.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('class','seg');c.setAttribute('cx',110);c.setAttribute('cy',110);c.setAttribute('r',80);c.style.stroke=cols[i];c.style.strokeDasharray=len+' '+(C-len);c.setAttribute('stroke-dashoffset',-(i*C/4+4.5));c.setAttribute('data-on','');g.appendChild(c);segs.push(c)}
-var cats=$$('.cat'),rn=$('#rc-n'),rt=$('#rc-t');
-function pick(i){cats.forEach(function(b,k){b.setAttribute('aria-pressed',k===i?'true':'false')});segs.forEach(function(s,k){s.setAttribute('data-on',i<0?'':(k===i?'1':'0'))});rn.textContent=i<0?'4':String(i+1);rt.textContent=i<0?'categorías que revisas tú':names[i]}
-cats.forEach(function(b,k){b.addEventListener('click',function(){pick(b.getAttribute('aria-pressed')==='true'?-1:k)});b.addEventListener('mouseenter',function(){if(!cats.some(function(x){return x.getAttribute('aria-pressed')==='true'}))segs.forEach(function(s,j){s.setAttribute('data-on',j===k?'1':'0')})});b.addEventListener('mouseleave',function(){if(!cats.some(function(x){return x.getAttribute('aria-pressed')==='true'}))segs.forEach(function(s){s.setAttribute('data-on','')})})});
-
-/* mundos */
-var st=$('#stage'),sys=matchMedia('(prefers-color-scheme:dark)');
-var state={vista:'resumen',tema:'oscuro',fondo:'paisaje',gl:'verde'};
-function apply(){st.dataset.vista=state.vista;st.dataset.tema=state.tema==='auto'?(sys.matches?'oscuro':'claro'):state.tema;st.dataset.fondo=state.fondo;st.dataset.gl=state.gl}
-$$('.seg-b').forEach(function(box){var k=box.dataset.k;box.addEventListener('click',function(e){var bt=e.target.closest('button');if(!bt)return;state[k]=bt.dataset.v;$$('button',box).forEach(function(x){x.setAttribute('aria-pressed',x===bt?'true':'false')});apply()})});
-sys.addEventListener&&sys.addEventListener('change',apply);apply();
-
-/* cifras animadas */
-var nf=new Intl.NumberFormat('es-ES');
-var cio=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;cio.unobserve(e.target);var n=+e.target.dataset.count;if(rm.matches){e.target.textContent=nf.format(n);return}var t0=performance.now(),D=1400;(function f(t){var p=Math.min(1,(t-t0)/D),v=1-Math.pow(1-p,3);e.target.textContent=nf.format(Math.round(n*v));if(p<1)requestAnimationFrame(f)})(t0)})},{threshold:.6});
-$$('[data-count]').forEach(function(el){cio.observe(el)});
-
-/* paralaje suave */
-var pars=$$('[data-par]'),tick=false;
-function par(){tick=false;if(rm.matches){pars.forEach(function(p){p.style.transform=''});return}var vh=innerHeight;pars.forEach(function(p){var r=p.getBoundingClientRect();if(r.bottom<-100||r.top>vh+100)return;var off=(r.top+r.height/2-vh/2),k=parseFloat(p.dataset.par);p.style.translate='0 '+(-off*k).toFixed(1)+'px'})}
-addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(par)}},{passive:true});par();
-})();
-</script>
+<footer>
+  <p>PouchBrisa tiene licencia MIT. Proyecto independiente de Apple.</p>
+  <nav aria-label="Pie"><a href="informe.html">Informe técnico</a><a href="https://alessiogonzalez.github.io/PouchKit/">PouchKit</a><a href="https://alessiogonzalez.github.io/pouchvoice/">PouchVoice</a><a href="https://alessiogonzalez.github.io/PouchCerebro/">PouchCerebro</a><a href="https://alessiogonzalez.github.io/Portfolio/">Alessio Gonzalez</a></nav>
+</footer>
+<script src="web/brisa.js" defer></script>
+<script type="module" src="web/escena.js"></script>
+<script type="module" src="web/familia.js"></script>
 </body>
 </html>

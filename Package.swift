@@ -17,6 +17,7 @@ let package = Package(
             .linkedFramework("CoreVideo"), .linkedFramework("CoreAudio"), .linkedLibrary("c++")
         ]),
         .executableTarget(name: "PouchBrisa", dependencies: ["PouchBrisaCore"]),
-        .testTarget(name: "PouchBrisaCoreTests", dependencies: ["PouchBrisaCore", "PouchBrisa"])
+        .testTarget(name: "PouchBrisaCoreTests", dependencies: ["PouchBrisaCore", "PouchBrisa"]),
+        .testTarget(name: "PouchBrisaTests", dependencies: ["PouchBrisa", "PouchBrisaCore"])
     ]
 )
