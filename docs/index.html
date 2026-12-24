@@ -113,6 +113,35 @@
   </div>
 </section>
 
+<!-- Muro: sin WebGL es un mosaico que se desplaza en horizontal; con WebGL, galeria.js lo levanta en 3D. -->
+<section class="muro" id="muro" aria-labelledby="muro-titulo">
+  <div class="muro-cab">
+    <h2 id="muro-titulo">La app, hoja a hoja</h2>
+    <p>Mueve el muro y elige una hoja para verla de cerca. Son capturas reales con datos ficticios.</p>
+  </div>
+  <div class="muro-vano" id="muro-vano">
+    <ul class="muro-hojas" id="muro-hojas" aria-label="Vistas de la app">
+      <li data-p="resumen" style="--f:1;--s:29"><a href="web/muro-resumen.webp"><img src="web/muro-resumen.webp" width="1600" height="1088" loading="lazy" decoding="async" alt="Resumen con 247,28 MB estimados y las cuatro categorías"></a><p><b>Resumen</b> <span>El espacio estimado y de dónde sale.</span></p></li>
+      <li data-p="anillo" style="--f:1;--s:20"><a href="web/muro-anillo.webp"><img src="web/muro-anillo.webp" width="900" height="900" loading="lazy" decoding="async" alt="Anillo de colores con 247,28 MB estimados en el centro"></a><p><b>El anillo</b> <span>Cada color es una categoría. La cifra es una estimación hasta que vacías la Papelera.</span></p></li>
+      <li data-p="barras" style="--f:1;--s:36"><a href="web/muro-barras.webp"><img src="web/muro-barras.webp" width="1200" height="340" loading="lazy" decoding="async" alt="Gráfico de barras con el tamaño de cuatro limpiezas"></a><p><b>Barras de Actividad</b> <span>El tamaño de cada limpieza, comparado con las demás.</span></p></li>
+      <li data-p="archivos" style="--f:1;--s:29"><a href="web/muro-archivos.webp"><img src="web/muro-archivos.webp" width="1500" height="1020" loading="lazy" decoding="async" alt="Lista de archivos en modo oscuro con cuatro marcados"></a><p><b>Archivos, en oscuro</b> <span>Busca, ordena y marca lo que reconozcas.</span></p></li>
+      <li data-p="papelera" style="--f:1;--s:32"><a href="web/muro-papelera.webp"><img src="web/muro-papelera.webp" width="1000" height="260" loading="lazy" decoding="async" alt="Botones Desmarcar todo y A la Papelera"></a><p><b>A la Papelera…</b> <span>El aviso te enseña el recuento y el tamaño antes de mover nada.</span></p></li>
+      <li data-p="ajustes" style="--f:1;--s:20"><a href="web/muro-ajustes.webp"><img src="web/muro-ajustes.webp" width="912" height="926" loading="lazy" decoding="async" alt="Ajustes de apariencia: tema, fondo, brillo de color y densidad"></a><p><b>Apariencia</b> <span>Tema automático, claro u oscuro, fondo, color del brillo y densidad de la lista.</span></p></li>
+      <li data-p="degradado" style="--f:1;--s:29"><a href="web/muro-degradado.webp"><img src="web/muro-degradado.webp" width="1500" height="1020" loading="lazy" decoding="async" alt="Resumen con fondo degradado y brillo violeta"></a><p><b>Fondo degradado</b> <span>El Resumen sin el paisaje. También hay un fondo liso.</span></p></li>
+      <li data-p="lista" style="--f:2;--s:29"><a href="web/muro-lista.webp"><img src="web/muro-lista.webp" width="1500" height="1020" loading="lazy" decoding="async" alt="Lista de archivos compacta, sin nada marcado"></a><p><b>Lista compacta</b> <span>Cada archivo ocupa una sola línea.</span></p></li>
+      <li data-p="fila" style="--f:2;--s:36"><a href="web/muro-fila.webp"><img src="web/muro-fila.webp" width="1100" height="408" loading="lazy" decoding="async" alt="Tres archivos de la lista; region-norte.tiles está marcado"></a><p><b>Un archivo de cerca</b> <span>Nombre, carpeta y casilla. Solo se mueve lo que marcas.</span></p></li>
+      <li data-p="paisaje" style="--f:2;--s:29"><a href="web/muro-paisaje.webp"><img src="web/muro-paisaje.webp" width="1500" height="1020" loading="lazy" decoding="async" alt="Resumen en modo oscuro con montañas y luna de fondo"></a><p><b>Fondo paisaje</b> <span>Con el tema oscuro y el brillo ámbar.</span></p></li>
+      <li data-p="muestras" style="--f:2;--s:32"><a href="web/muro-muestras.webp"><img src="web/muro-muestras.webp" width="900" height="190" loading="lazy" decoding="async" alt="Cuatro muestras de color y la opción sin brillo"></a><p><b>Color del brillo</b> <span>Se cambia en Ajustes, dentro de Apariencia.</span></p></li>
+      <li data-p="actividad" style="--f:2;--s:34"><a href="web/muro-actividad.webp"><img src="web/muro-actividad.webp" width="1500" height="840" loading="lazy" decoding="async" alt="Actividad con seis limpiezas y su gráfico de barras"></a><p><b>Actividad</b> <span>El historial guarda fecha, recuento y tamaño. Sin nombres ni rutas.</span></p></li>
+      <li data-p="categorias" style="--f:2;--s:27"><a href="web/muro-categorias.webp"><img src="web/muro-categorias.webp" width="1000" height="732" loading="lazy" decoding="async" alt="Categorías con el número de archivos y el tamaño de cada una"></a><p><b>Las cuatro categorías</b> <span>Cachés, registros, diagnósticos e instaladores, cada una con su recuento.</span></p></li>
+    </ul>
+  </div>
+  <dialog class="visor" id="visor" aria-labelledby="visor-nombre" aria-describedby="visor-frase">
+    <div class="visor-marco"><div class="visor-hoja"><img id="visor-img" src="web/logo.svg" width="1600" height="1088" alt=""></div></div>
+    <div class="visor-texto"><h3 id="visor-nombre">Vista</h3><p id="visor-frase"></p><button class="boton" id="visor-cierra" type="button" autofocus>Cerrar</button></div>
+  </dialog>
+</section>
+
 <section class="nunca" id="nunca">
   <h2>Lo que no toca</h2>
   <p class="grande">Aunque sople, esto se queda en su sitio.</p>

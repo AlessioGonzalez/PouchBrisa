@@ -108,3 +108,47 @@ for (const v of document.querySelectorAll('video[controls]')) {
   b.onclick = () => { abre(); v.focus(); v.play().catch(() => {}); };
   v.addEventListener('play', abre, {once: true});
 }
+
+/* El muro de vistas. Aquí está lo ligero: los botones, la hoja abierta y cuándo cargar la escena. */
+(() => {
+  const $ = id => document.getElementById(id), sec = $('muro'), visor = $('visor'), hoja = visor.querySelector('.visor-hoja'), marco = visor.querySelector('.visor-marco');
+  const quieto = matchMedia('(prefers-reduced-motion:reduce)'), lis = [...$('muro-hojas').children];
+  let muro = null, cargando = false, cerca = false, falla = false, abierta = -1, vuelta;
+  // Sin JavaScript cada hoja enlaza su imagen; con él, es un botón que la abre aquí mismo.
+  const botones = lis.map((li, k) => { const b = document.createElement('button'); b.type = 'button'; b.append(...li.firstElementChild.childNodes); li.firstElementChild.replaceWith(b); b.setAttribute('aria-label', li.querySelector('b').textContent); b.onclick = () => abre(k); return b; });
+
+  async function abre(k) {
+    if (visor.open) return;
+    const li = lis[k], im = li.querySelector('img'), g = $('visor-img'), r = im.getAttribute('width') / im.getAttribute('height');
+    abierta = k; vuelta = botones[k];
+    g.width = im.getAttribute('width'); g.height = im.getAttribute('height'); g.src = im.src; g.alt = im.alt;
+    $('visor-nombre').textContent = li.querySelector('b').textContent; $('visor-frase').textContent = li.querySelector('span').textContent;
+    hoja.style.setProperty('--r', r); hoja.style.setProperty('--n', g.width);
+    // En el móvil una vista entera se ve grande y se recorre con el dedo; los detalles caben enteros.
+    const larga = r > 1.4 && r < 2; larga ? hoja.style.setProperty('--movil', '44rem') : hoja.style.removeProperty('--movil');
+    visor.classList.remove('posa'); visor.classList.toggle('vuela', !!muro); visor.showModal(); marco.scrollLeft = 0;
+    marco.scrollWidth > marco.clientWidth + 1 ? (marco.tabIndex = 0, marco.setAttribute('role', 'region'), marco.setAttribute('aria-label', 'Imagen ampliada')) : (marco.removeAttribute('tabindex'), marco.removeAttribute('role'), marco.removeAttribute('aria-label'));
+    if (!muro) return;
+    await Promise.all([muro.vuela(k, () => hoja.getBoundingClientRect()), g.decode().catch(() => {})]);
+    if (visor.open && abierta === k) { visor.classList.add('posa'); visor.classList.remove('vuela'); }
+  }
+  $('visor-cierra').onclick = () => visor.close();
+  visor.addEventListener('click', e => { if (e.target === visor) visor.close(); });
+  visor.addEventListener('close', () => { visor.classList.remove('vuela', 'posa'); muro?.vuelve(); abierta = -1; if (quieto.matches) suelta(); vuelta?.focus({preventScroll: true}); });
+
+  const carga = async () => {
+    if (!cerca || muro || cargando || falla || quieto.matches) return;
+    cargando = true;
+    try { const m = await import(new URL('web/galeria.js', document.baseURI).href); if (cerca && !quieto.matches) muro = await m.monta(sec, botones); }
+    catch (e) { falla = true; sec.classList.remove('muro-3d'); console.warn('muro: se queda el mosaico', e); }
+    cargando = false; if (muro && (!cerca || quieto.matches)) suelta();
+  };
+  const suelta = () => { if (!muro || visor.open) return; muro.quita(); muro = null; sec.classList.toggle('muro-3d', !quieto.matches); };
+  const prueba = document.createElement('canvas').getContext('webgl2');
+  if (!prueba) return;
+  prueba.getExtension('WEBGL_lose_context')?.loseContext();
+  sec.classList.toggle('muro-3d', !quieto.matches);
+  quieto.addEventListener('change', () => { if (quieto.matches) { suelta(); sec.classList.remove('muro-3d'); } else if (!falla) { sec.classList.add('muro-3d'); carga(); } });
+  new IntersectionObserver(([e]) => { cerca = e.isIntersecting; if (cerca) carga(); }, {rootMargin: '90% 0px'}).observe(sec);
+  new IntersectionObserver(([e]) => { if (!e.isIntersecting) suelta(); }, {rootMargin: '180% 0px'}).observe(sec);
+})();
