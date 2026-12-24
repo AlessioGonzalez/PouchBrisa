@@ -548,16 +548,14 @@ impl Walker<'_> {
                 if self.seen.contains(&id) {
                     continue;
                 }
-                if !platform::local_file(&path) {
-                    self.out.issue("Archivo sincronizado");
-                    continue;
-                }
+                // `local_dir` already ruled out a synced folder, and iCloud works by folder.
+                // `Plan` asks again for each file right before moving it.
                 self.seen.insert(id);
                 let reason = if !path.starts_with(self.home) || m.dev() != self.dev {
                     Some("Disco externo · lectura")
                 } else if covered(&path, &self.protected) {
                     Some("Carpeta protegida")
-                } else if platform::auxiliary(&path) {
+                } else if platform::has_fork(&path) {
                     Some("Datos auxiliares")
                 } else {
                     None

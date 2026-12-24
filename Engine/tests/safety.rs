@@ -347,3 +347,33 @@ fn protections_follow_equivalent_unicode_paths() {
             .any(|x| x.name() == "tema.wav" && x.reason.is_some())
     );
 }
+#[test]
+fn resource_fork_is_never_markable() {
+    use pouchbrisa::platform::{auxiliary, has_fork};
+    let f = Fixture::new();
+    let (plain, forked) = (f.add("plain.txt"), f.write("forked.txt", b"data"));
+    fs::write(forked.join("..namedfork/rsrc"), b"resource").unwrap();
+    for (file, expected) in [(&plain, false), (&forked, true)] {
+        assert_eq!(has_fork(file), expected);
+        assert_eq!(auxiliary(file), expected);
+    }
+    assert!(has_fork(&f.home.join("missing")));
+    let c = f.scan();
+    let plan = Plan::default();
+    for (i, item) in c.items.iter().enumerate() {
+        assert_eq!(plan.can_mark(&c, i), item.path == plain);
+    }
+    assert_eq!(c.items.len(), 2);
+}
+#[test]
+fn fork_added_after_scan_is_not_moved() {
+    let f = Fixture::new();
+    let file = f.add("one.txt");
+    let c = f.scan();
+    let mut plan = Plan::default();
+    plan.toggle(&c, 0);
+    fs::write(file.join("..namedfork/rsrc"), b"resource").unwrap();
+    let r = plan.move_using(&c, &Progress::default(), |p| f.transfer(p));
+    assert_eq!(r.count(Outcome::Changed), 1);
+    assert!(file.exists());
+}

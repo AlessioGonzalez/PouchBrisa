@@ -71,6 +71,35 @@ pub fn auxiliary(p: &Path) -> bool {
     };
     n >= 0 || io::Error::last_os_error().raw_os_error() != Some(libc::ENOATTR)
 }
+/// Same answer as `auxiliary` for the scan, about ten times faster per file.
+/// Every move still goes through `auxiliary`.
+pub fn has_fork(p: &Path) -> bool {
+    let Ok(s) = CString::new(p.as_os_str().as_bytes()) else {
+        return true;
+    };
+    // SAFETY: zero is a valid value for every field of this plain C struct.
+    let mut wanted: libc::attrlist = unsafe { std::mem::zeroed() };
+    wanted.bitmapcount = libc::ATTR_BIT_MAP_COUNT;
+    wanted.fileattr = libc::ATTR_FILE_RSRCLENGTH;
+    // The reply is its own length (u32) followed by the size of the fork (off_t), packed.
+    let mut reply = [0u8; 12];
+    // SAFETY: the path is null-terminated and the kernel writes at most `reply.len()` bytes.
+    let done = unsafe {
+        libc::getattrlist(
+            s.as_ptr(),
+            (&raw mut wanted).cast(),
+            reply.as_mut_ptr().cast(),
+            reply.len(),
+            libc::FSOPT_NOFOLLOW,
+        )
+    } == 0;
+    if done && reply[..4] == 12u32.to_ne_bytes() {
+        reply[4..] != [0; 8]
+    } else {
+        // Some volumes do not offer this attribute.
+        auxiliary(p)
+    }
+}
 pub fn uid() -> u32 {
     // SAFETY: getuid has no input or memory preconditions.
     unsafe { libc::getuid() }
