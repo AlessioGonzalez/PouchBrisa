@@ -50,7 +50,9 @@ export async function monta(sec) {
     const ancho = Math.max(...lineas.map(l => x.measureText(l).width)) / 100;
     const px = Math.min(W * (vertical ? .9 : .68) / ancho, H * (vertical ? .11 : .2));
     x.font = `${peso} ${px}px ${fuente}`; x.lineWidth = px * .02;
-    const pos = vertical ? [[.05, .16, 'left'], [.95, .16 + px * 1.02 / H, 'right']] : [[.05, .22, 'left'], [.95, .22 + px * 1.02 / H, 'right']];
+    // La coma de la primera línea no puede tocar la segunda: el salto depende de la letra de cada web.
+    const m = lineas.map(l => x.measureText(l)), salto = Math.max(px * 1.02, m[0].actualBoundingBoxDescent + (m[1]?.actualBoundingBoxAscent ?? 0) + px * .1) / H;
+    const pos = vertical ? [[.05, .16, 'left'], [.95, .16 + salto, 'right']] : [[.05, .22, 'left'], [.95, .22 + salto, 'right']];
     lineas.forEach((l, i) => { const [fx, fy, al] = pos[i]; x.textAlign = al; x.fillText(l, fx * W, fy * H); x.strokeText(l, fx * W, fy * H); });
     tTit.dispose(); tTit.needsUpdate = true;
   }

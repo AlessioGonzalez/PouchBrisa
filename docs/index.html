@@ -162,7 +162,7 @@
   <p><a href="PouchBrisa-reel.mp4">Ver la versión vertical</a></p>
 </section>
 
-<section class="cifras">
+<section class="cifras" id="cifras">
   <h2>Busca entre 300.000 archivos en 39 ms</h2>
   <table>
     <thead><tr><th scope="col">Archivos</th><th scope="col">Buscar</th><th scope="col">Ordenar por nombre</th></tr></thead>
@@ -175,23 +175,25 @@
   <p>Mediana de tres repeticiones con archivos ficticios. Depende del equipo. <a href="datos/rendimiento.csv">Datos en CSV</a> y <a href="informe.html#s4">método en el informe</a>.</p>
 </section>
 
-<section id="instalar">
+<section class="instala" id="instalar">
   <h2>Instálala en tres pasos</h2>
   <ol class="pasos">
-    <li><h3>Descarga y descomprime</h3><p>Haz doble clic en el ZIP. Necesitas macOS 14 o posterior, con chip de Apple o Intel.</p></li>
-    <li><h3>Muévela a Aplicaciones</h3><p>Ábrela desde ahí.</p></li>
-    <li><h3>Analiza y revisa</h3><p>Pulsa ⌘R y marca solo lo que reconozcas. Usa tus apps un día antes de vaciar la Papelera.</p></li>
+    <li><div class="papel" aria-hidden="true"><b>PouchBrisa-Mac.zip</b></div><div class="frente"><h3>Descarga y descomprime</h3><p>Haz doble clic en el ZIP. Necesitas macOS 14 o posterior, con chip de Apple o Intel.</p></div></li>
+    <li><div class="papel" aria-hidden="true"><img src="web/logo.svg" width="64" height="64" loading="lazy" alt=""><b>PouchBrisa</b></div><div class="frente"><h3>Muévela a Aplicaciones</h3><p>Ábrela desde ahí.</p></div></li>
+    <li><div class="papel" aria-hidden="true"><kbd>⌘</kbd><kbd>R</kbd></div><div class="frente"><h3>Analiza y revisa</h3><p>Pulsa ⌘R y marca solo lo que reconozcas. Usa tus apps un día antes de vaciar la Papelera.</p></div></li>
   </ol>
   <p class="aviso"><b>Es una beta con firma local.</b> No tiene firma Developer ID ni notarización de Apple. Si macOS la bloquea, compílala con <code>bash build.sh</code> o mira cómo <a href="https://support.apple.com/es-es/guide/mac-help/mh40616/mac">abrir apps de desarrolladores no identificados</a>. No desactives Gatekeeper.</p>
   <div class="enlaces"><a class="boton" href="https://github.com/AlessioGonzalez/PouchBrisa/releases/latest/download/PouchBrisa-Mac.zip">Descargar la beta 0.3.1</a><a href="https://github.com/AlessioGonzalez/PouchBrisa/blob/main/docs/instalacion.md">Guía de instalación</a><a href="https://github.com/AlessioGonzalez/PouchBrisa">Código en GitHub</a></div>
 </section>
 
 <section class="dudas">
-  <h2 style="margin-bottom:1.6rem">Preguntas</h2>
+  <div class="dudas-cab"><h2>Preguntas</h2><img src="web/logo.svg" width="64" height="64" loading="lazy" alt="" aria-hidden="true"></div>
+  <div>
   <details><summary>¿Es seguro quitar cachés y registros?</summary><p>Que un archivo sea antiguo no prueba que sobre. Algunas apps guardan contenido sin conexión en su caché y otras lo volverán a descargar. Por eso revisas cada archivo.</p></details>
   <details><summary>¿Qué permisos pide?</summary><p>Ninguno, salvo que actives Instaladores: entonces macOS te pide permiso para leer Descargas.</p></details>
   <details><summary>¿Cómo la desinstalo?</summary><p>Muévela a la Papelera. No instala nada más. El historial está en sus preferencias y puedes borrarlo antes desde la app.</p></details>
   <details><summary>¿Qué falta por validar?</summary><p>VoiceOver, el teclado y la Papelera real en sesión gráfica. Lo cuenta el <a href="informe.html">informe técnico</a>.</p></details>
+  </div>
 </section>
 <section class="familia" data-actual="brisa" aria-labelledby="familia-titulo">
 <h2 class="familia-titulo" id="familia-titulo"><span>Cuatro cartas,</span> <span>una casa</span></h2>

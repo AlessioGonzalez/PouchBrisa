@@ -109,6 +109,13 @@ for (const v of document.querySelectorAll('video[controls]')) {
   v.addEventListener('play', abre, {once: true});
 }
 
+/* Las cifras soplan una vez al llegar: cada racha tarda en proporción a lo que midió. */
+(() => {
+  const s = document.getElementById('cifras'); if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  s.classList.add('calma');
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { s.classList.replace('calma', 'sopla'); o.disconnect(); } }, {threshold: .2}).observe(s.querySelector('tbody'));
+})();
+
 /* El muro de vistas. Aquí está lo ligero: los botones, la hoja abierta y cuándo cargar la escena. */
 (() => {
   const $ = id => document.getElementById(id), sec = $('muro'), visor = $('visor'), hoja = visor.querySelector('.visor-hoja'), marco = visor.querySelector('.visor-marco');

@@ -1,27 +1,26 @@
 # Vídeo de presentación de PouchBrisa
 
-`docs/PouchBrisa-video.mp4` (1920 × 1080, 30 fps, unos 86 s), `docs/PouchBrisa-reel.mp4` (1080 × 1920, para Reels y TikTok) y `docs/PouchBrisa-poster.jpg` (fotograma 16:9 para el póster de la web) se generan con `bash video/generar.sh` en un Mac con las herramientas locales PouchVoice, PouchScribe, PouchCine y PouchFrames. Nada se envía a servicios en la nube. La estructura repite la del vídeo v2 de Obsidian portable.
+`docs/PouchBrisa-video.mp4` (1920 × 1080), `docs/PouchBrisa-reel.mp4` (1080 × 1920, para Reels y TikTok) y `docs/PouchBrisa-poster.jpg` (fotograma del segundo 7,6, sin subtítulos) se generan con `bash video/generar.sh` en un Mac. 30 fps, 86 s. Todo se hace en local.
+
+Tiene la identidad de la web: cielo claro, tinta petróleo, letra Outfit, papel blanco con la esquina superior derecha redonda, carpetas de colores y Kibi soplando hojas hacia la papelera verde.
 
 ## Qué cuenta
 
-Gancho (cachés y descargas olvidadas), analizar, el anillo del reparto, la lista con chips, barras y fechas, marcar, la Papelera con confirmación, la seguridad del traslado, la velocidad, Apariencia, privacidad y cierre con la descarga en GitHub. Los hechos y cifras salen de `README.md` y `docs/informe.md` (300.000 archivos: búsqueda en 39 ms, orden por nombre en 209 ms; sin red ni telemetría; MIT; beta 0.3.0).
+Gancho, marca, las cuatro carpetas del análisis, el anillo, la lista, marcar, confirmar, Kibi y la Papelera (la app nunca la vacía), la comprobación posterior al traslado, lo que no toca, la velocidad, Apariencia, privacidad, beta y cierre. Los hechos y cifras salen de `README.md`, `docs/informe.md` y la web (300.000 archivos: buscar 39 ms, ordenar por nombre 209 ms). Los nombres de archivo en pantalla son ficticios.
 
 ## Origen de cada recurso
 
 | Recurso | Origen |
 |---|---|
-| Capturas (`fuentes/PouchBrisa*.png`) | Copias de `docs/`, generadas por la propia app con `swift run PouchBrisa --render-artwork` con archivos ficticios en una carpeta temporal. No se grabó ninguna carpeta real. |
-| Estados extra (`fuentes/ajustes-apariencia-oscuro.png`, `fondo-*.png`, `lista-compacta.png`, `estado-actividad.png`) | Mismo comando, carpeta `$TMPDIR/PouchBrisa-revision/`. |
-| Recortes (`fuentes/recorte-*.png`) | Recortes de las capturas anteriores con ffmpeg (comandos en `planos.sh`). |
-| Icono (`fuentes/Icon.png`) | `Resources/Icon.png` del repositorio. |
-| Narración | PouchVoice con la voz `narrador` (diseñada con una descripción, propia y sin restricciones), a velocidad 1,1, guion en `narracion/guion.txt`. La pronunciación se corrige con `sed` en `generar.sh` solo para la voz («Páuch Brisa»). Cada frase queda en `narracion/lN.wav`. |
-| Tiempos por palabra | PouchScribe (whisper.cpp), `narracion/tr/*.json`. |
-| Planos con movimiento | PouchCine, `camara ... --plano` sobre las capturas, `planos/*.mp4`. Orden de llamadas en `planos.sh`. |
-| Música y efectos | Sintetizados por código en `preparar.py` (pad, arpegio, bajo, pulso, barridos y pops a 104 BPM). Sin muestras. |
-| Mezcla y master | PouchMix (lo llama `pouchframes render`): voz tratada (paso alto, de-esser, compresor suave), música que baja lo justo para quedar 15 LU bajo la voz al hablar, −14 LUFS y pico real ≤ −1 dBTP medido en el MP4 ya codificado. El informe queda en `salida/*.mezcla.json`. `pouchframes render --mezcla simple` vuelve a la mezcla antigua. |
-| Montaje | PouchFrames: `con-voz.html` (16:9) y `reel.html` (9:16) con `escenas.js` y `estilos.css`; `preparar.py` escribe `linea.js` y `audio/*.wav`. |
-| Tipografía | Fuente del sistema de macOS (San Francisco), no se distribuye. |
+| Kibi, hojas y aire | Los mismos módulos 3D de la web (`escena-3d/src/kibi.js`, `brisa-kibi.js`, `brisa-papel.js`, `brisa-aire.js`), montados en `tres/mundo.js` con una papelera y carpetas tomadas de las de la web. |
+| Dibujo 3D | `tres/placas.py` dibuja fotograma a fotograma en el Chromium de PouchFrames con la GPU y escribe `planos/mundo-*.mp4`. Usa `esbuild` y `three` (MIT) de `escena-3d/node_modules`: antes hay que haber hecho `npm install --ignore-scripts` allí. |
+| Capturas (`fuentes/*.png`) | Generadas por la propia app con `swift run PouchBrisa --render-artwork` y archivos ficticios. Se encuadran a 2000 px de origen. |
+| Aviso de confirmación | Recreado en HTML con el texto de la app (`PouchBrisaApp.swift`), no es una captura. |
+| Fichas de «marcar» | Los archivos de ejemplo de la portada de la web. |
+| Voz | PouchVoice con `voz-proyecto-costan`, una voz clonada con permiso (el vídeo lo avisa al final). Una toma continua, tratada con PouchMix y cortada por frases con `cortar.py`. |
+| Tiempos por palabra | PouchScribe. `preparar.py` corrige los inicios que caen mal junto a las pausas. |
+| Música y efectos | Sintetizados por código en `preparar.py` (colchón, marimba, soplidos, papel, tapa). Sin muestras. |
+| Montaje y mezcla | PouchFrames (`con-voz.html`, `reel.html`, `escenas.js`, `estilos.css`) con PouchMix. |
+| Tipografía y logotipo | `docs/web/Outfit-*.woff2` (OFL) y `docs/web/logo.svg`. |
 
-Para cambiar la voz: `VOZ=<tu voz> bash video/generar.sh` (borra antes `narracion/*.wav` y `narracion/tr/`).
-
-`.gitignore` excluye `salida/`, `audio/`, `planos/`, `narracion/*.wav` y `narracion/tr/`. `generar.sh` los vuelve a crear si faltan; solo se guarda el guion (`narracion/guion.txt`). Así el repositorio cabe en una sola subida desde el navegador.
+El guion está en `narracion/guion.txt`. Si lo cambias, borra `salida/toma*` y revisa la pronunciación en `generar.sh`. `.gitignore` excluye `salida/`, `audio/`, `planos/`, `narracion/*.wav` y `narracion/tr/`.
