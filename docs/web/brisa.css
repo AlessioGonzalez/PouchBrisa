@@ -8,7 +8,7 @@ body{margin:0;background:#fff;color:var(--tinta);font:400 1.15rem/1.6 Outfit,sys
 h1,h2{font-weight:400;margin:0;letter-spacing:-.04em;text-wrap:balance}
 h2{font-size:clamp(2.1rem,5vw,4.2rem);line-height:1.04}
 h3{font-size:1.4rem;line-height:1.25;margin:0;font-weight:700;letter-spacing:-.01em}
-p{margin:0;max-width:60ch}
+p{margin:0;max-width:60ch;text-wrap:pretty}
 a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1.5px}
 a:hover{color:var(--acento)}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -67,10 +67,12 @@ h1{font-size:clamp(3.1rem,7.6vw,7.4rem);line-height:.95;letter-spacing:-.055em}
 
 section:not(.portada){padding:clamp(4rem,9vw,8rem) var(--lado)}
 .app{background:var(--claro)}
+section.app:not(.portada){padding-bottom:0}
 .app .fila{display:flex;flex-wrap:wrap;gap:1.4rem 3rem;justify-content:space-between;align-items:end;margin-bottom:2.4rem}
 .app p{margin-top:.9rem}
 .grupo{display:flex;gap:.3rem;background:#fff;border-radius:999px;padding:.3rem}
 .grupo button{border:0;background:none;border-radius:999px;padding:.55rem 1.2rem}
+.grupo button:hover{background:var(--claro)}
 .grupo button[aria-pressed=true]{background:var(--tinta);color:#fff}
 /* La captura está en un Mac sobre una mesa. El tema cambia la luz del cuarto y «Archivos» acerca la cámara. */
 .mesa{--pared:#A9D6DE;--astro:#FFE2A3;--tabla:#7FB9C4;position:relative;overflow:hidden;margin:0 calc(var(--lado)*-1);padding:clamp(3rem,6vw,6rem) var(--lado) 0;height:clamp(34rem,66vw,62rem);background:var(--pared);perspective:1800px;transition:background-color .9s}
@@ -105,6 +107,43 @@ section.donde:not(.portada){padding-top:1rem;padding-bottom:3rem}
 .elige button{border:2px solid #fff;background:none;border-radius:999px;padding:.55rem 1.15rem;min-height:2.75rem}
 .elige button:hover{background:#ffffff26}.elige button[aria-pressed=true]{background:#fff;color:var(--fondo)}
 
+/* Muro de vistas. El hueco mide lo mismo con y sin WebGL. */
+section.muro:not(.portada){position:relative;overflow:hidden;overflow:clip;background:var(--cielo);padding:0}
+.muro-cab{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:1.2rem 3rem;padding:clamp(4rem,9vw,8rem) var(--lado) clamp(1rem,2vw,2rem);pointer-events:none}
+.muro h2{font-size:clamp(3.1rem,8.6vw,8.4rem);line-height:.95;letter-spacing:-.055em}
+.muro-cab p{font-size:1.25rem;max-width:34ch}
+.muro-vano{position:relative;height:100vh;height:100svh;min-height:44rem}
+.muro-hojas{--alto:clamp(11rem,30svh,19rem);--u:calc(var(--alto)/20);list-style:none;margin:0;height:100%;padding:1rem var(--lado);display:grid;grid-template-columns:repeat(236,var(--u));grid-template-rows:auto auto;align-content:center;align-items:center;gap:1.8rem 0;overflow-x:auto;overscroll-behavior-x:contain}
+.muro-hojas li{grid-row:var(--f);grid-column:span calc(var(--s) + 3);padding-right:calc(var(--u)*3)}
+.muro-hojas li:nth-child(8){grid-column:12/span 32}
+.muro-hojas a,.muro-hojas button{display:block;width:100%;padding:0;border:0;background:none;border-radius:4px 22px 4px 4px;transition:translate .25s}
+.muro-hojas :is(a,button):hover{translate:0 -.35rem}
+.muro-hojas img{display:block;width:100%;height:auto;border:5px solid #fff;border-radius:4px 22px 4px 4px;background:#fff}
+.muro-hojas p{margin-top:.7rem;font-size:1.05rem;line-height:1.35;max-width:32ch}.muro-hojas b{display:block}
+.muro canvas{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity .7s;pointer-events:none}
+.muro-3d[data-listo] canvas{opacity:1}
+.muro-3d .muro-vano{touch-action:pan-y pinch-zoom;cursor:grab;user-select:none;-webkit-user-select:none}
+.muro-3d .muro-vano.sobre{cursor:pointer}.muro-3d .muro-vano.coge{cursor:grabbing}
+.muro-3d .muro-hojas{display:block;position:absolute;inset:0;padding:0;overflow:hidden;overflow:clip;pointer-events:none}
+.muro-3d .muro-hojas li{padding:0}
+.muro-3d .muro-hojas button{position:absolute;left:0;top:0;translate:none;transition:none;outline-offset:-2px}
+.muro-vuela .muro-hojas button{outline:0}
+.muro-3d .muro-hojas :is(img,p){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);border:0;margin:0}
+.muro-3d:not([data-listo]) .muro-hojas button{left:calc(50% - 8rem);top:calc(50% - 5rem);width:16rem;height:10rem}
+.muro-nombre{position:absolute;left:0;top:0;z-index:2;margin:0;padding:.4rem 1rem;border-radius:999px;background:var(--tinta);color:#fff;font-weight:700;font-size:1.05rem;line-height:1.4;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s}
+.muro-nombre.ya{opacity:1}
+/* La hoja elegida, plana y nítida, con su frase al lado. */
+html:has(.visor[open]){overflow:hidden}
+.visor{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:2rem var(--lado);background:var(--cielo);color:var(--tinta);overflow:auto}
+.visor::backdrop{background:none}
+.visor[open]{display:grid;grid-template-columns:minmax(0,auto) 18rem;align-content:center;align-items:center;justify-content:center;gap:clamp(1.5rem,4vw,4rem)}
+.visor-hoja{--w:min(100vw - 2*var(--lado) - 22rem,(100svh - 5rem)*var(--r,1.47),var(--n,1500)*1px);width:calc(var(--w));padding:calc(var(--w)*.011);background:#fff;border-radius:calc(var(--w)*.008) calc(var(--w)*.045) calc(var(--w)*.008) calc(var(--w)*.008)}
+.visor-hoja img{display:block;width:100%;height:auto;border-radius:0 calc(var(--w)*.036) 0 0}
+.visor h3{font-weight:400;font-size:clamp(2rem,3.4vw,3rem);line-height:1.05;letter-spacing:-.035em;text-wrap:balance}
+.visor p{font-size:1.25rem;margin:1rem 0 1.8rem}
+.visor.vuela{background:none}.visor.vuela .visor-marco{visibility:hidden}.visor.vuela .visor-texto{opacity:0}
+.visor.posa{transition:background-color .3s}.visor.posa .visor-texto{transition:opacity .3s}
+
 .nunca{background:var(--tinta);color:#fff}
 .nunca a:hover{color:var(--cielo)}.nunca :focus-visible{outline-color:var(--cielo)}
 .nunca .grande{margin-top:1rem;font-size:1.3rem;color:var(--cielo)}
@@ -132,11 +171,11 @@ td span::before{content:'';height:1.5rem;min-width:3px;width:calc((100% - 5rem)*
 .pasos{margin:2.6rem 0 0;padding:0;list-style:none;counter-reset:p;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem 3rem}
 .pasos li{counter-increment:p}.pasos li::before{content:counter(p);display:block;font-size:4.6rem;line-height:1;letter-spacing:-.05em;color:var(--acento);margin-bottom:.6rem}
 .pasos p{margin-top:.3rem}
-.aviso{background:var(--claro);border-radius:4px 26px 4px 4px;padding:1.3rem 1.5rem;margin:3rem 0 2rem;max-width:none}
+.aviso{background:var(--claro);border-radius:4px 26px 4px 4px;padding:1.3rem 1.5rem;margin:3rem 0 2rem;max-width:52rem}
 .enlaces{display:flex;flex-wrap:wrap;gap:.8rem 1.8rem;align-items:center}
 .enlaces a:not(.boton){min-height:2.75rem;display:inline-flex;align-items:center}
 .dudas{background:var(--claro)}
-.dudas details{border-bottom:1px solid #b9d5da}.dudas summary{cursor:pointer;font-size:1.35rem;padding:1.1rem 0}.dudas details p{padding-bottom:1.3rem}
+.dudas details{border-bottom:1px solid #b9d5da}.dudas summary{cursor:pointer;font-size:1.35rem;padding:1.1rem 0}.dudas summary:hover{color:var(--acento)}.dudas details p{padding-bottom:1.3rem}
 footer{background:var(--cielo);padding:2.4rem var(--lado);display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem 3rem}
 footer nav{display:flex;flex-wrap:wrap;gap:0 1.4rem}
 @media(max-width:1000px){.hojas{grid-template-columns:repeat(2,minmax(0,1fr))}.pasos{grid-template-columns:minmax(0,1fr)}.nunca ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -151,6 +190,10 @@ footer nav{display:flex;flex-wrap:wrap;gap:0 1.4rem}
   @media(scripting:none){.sitio{display:none}}[data-sin3d] .sitio{display:none}
   .portada[data-sin3d]~section.donde:not(.portada){padding-bottom:3rem}.carpeta-svg{margin-top:2rem}
   @media(scripting:none){section.donde:not(.portada){padding-bottom:3rem}}
+  .muro-cab{padding-top:4rem}.muro-vano{min-height:36rem}.muro-hojas p{font-size:1rem}
+  .visor{padding:1.2rem var(--lado)}.visor[open]{grid-template-columns:minmax(0,1fr);gap:1.4rem}
+  .visor-marco{overflow-x:auto;margin:0 calc(var(--lado)*-1);padding:4px var(--lado);width:100vw}
+  .visor-hoja{--w:min(var(--movil,100vw - 2*var(--lado)),58svh*var(--r,1.47))}.visor p{margin:.6rem 0 1.2rem}
   .app img{border-radius:10px}
   tbody th{display:block;width:auto;border:0;padding-bottom:0}td{display:block;width:auto;padding:.35rem 0;border:0}tbody tr{display:block;border-bottom:1px solid #8fb9c1;padding:.5rem 0}
   thead{position:absolute;clip-path:inset(50%)}td::before{content:attr(data-t);display:block;color:var(--medio)}
