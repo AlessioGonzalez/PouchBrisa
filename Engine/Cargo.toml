@@ -1,0 +1,37 @@
+[package]
+name = "pouchbrisa"
+version = "2.0.0"
+license = "MIT"
+edition = "2024"
+rust-version = "1.90"
+
+[lib]
+crate-type = ["staticlib","rlib"]
+
+[dependencies]
+image = { version = "0.25", default-features = false }
+libc = "0.2"
+serde = {version="1", features=["derive"]}
+serde_json = "1"
+objc2 = "0.6"
+objc2-av-foundation = {version = "0.3",default-features=false, features=["std","AVAsset","AVAssetTrack","objc2-core-foundation","AVAssetImageGenerator","AVMediaFormat","objc2-core-media","objc2-core-graphics"]}
+objc2-core-media = "0.3"
+objc2-core-graphics = "0.3"
+objc2-core-foundation = "0.3"
+objc2-app-kit = {version="0.3",default-features=false,features=["std","NSWorkspace","NSImage","NSImageRep","NSGraphicsContext","objc2-core-graphics"]}
+objc2-foundation = {version="0.3",features=["NSFileManager","NSURL","NSError","NSDate","NSCalendar","NSString"]}
+sha2 = "0.10"
+rayon = "1.11"
+unicode-normalization = "0.1"
+plist = { version = "1", default-features = false }
+sysinfo = { version = "0.38.4", default-features = false, features = ["system", "network"] }
+memchr = "2"
+[dev-dependencies]
+image = { version = "0.25", default-features = false, features = ["png"] }
+tempfile = "3"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = "symbols"
+codegen-units = 8

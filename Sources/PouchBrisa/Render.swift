@@ -71,7 +71,9 @@ func renderArtwork(model: Model, preview: PreviewData) async {
     renderer.scale = 1
     renderer.isOpaque = false
     guard let cg = renderer.cgImage else { fatalError("No se pudo dibujar el icono") }
-    write(NSBitmapImageRep(cgImage: cg), "Resources/Icon.png")
+    let review = CommandLine.arguments.contains("--review-library")
+    let upkeep = CommandLine.arguments.contains("--review-maintenance")
+    if !review && !upkeep { write(NSBitmapImageRep(cgImage: cg), "Resources/Icon.png") }
 
     // Ventana real de la app, con datos ficticios.
     var window: NSWindow?
@@ -106,6 +108,46 @@ func renderArtwork(model: Model, preview: PreviewData) async {
         else { fatalError("No se pudo capturar la ventana") }
         frame.cacheDisplay(in: frame.bounds, to: rep)
         write(rep, path)
+    }
+    if review {
+        let fm = FileManager.default
+        let a = preview.home.appendingPathComponent("Documentos")
+        let b = preview.home.appendingPathComponent("Descargas")
+        try! fm.createDirectory(at: a, withIntermediateDirectories: true)
+        try! fm.createDirectory(at: b, withIntermediateDirectories: true)
+        for (i,name) in ["Costa norte.mov","Travesía.jpg","Guion final.pdf"].enumerated() {
+            let bytes = Data(repeating: UInt8(i+2),count:(4-i)*1_000_000)
+            try! bytes.write(to:a.appendingPathComponent(name))
+            try! bytes.write(to:b.appendingPathComponent("Copia de " + name))
+        }
+        await capture("../Portada.png",dark:false,page:.overview)
+        model.invalidateQuick()
+        model.scope.roots = [a,b]
+        model.scope.protected = [a]
+        await capture("../inicio.png",dark:false,page:.explore(.scope))
+        model.analyze()
+        for _ in 0..<200 where model.busy { await pause(0.1) }
+        guard let r = model.catalog, r.groups.count == 3 else { fatalError("Inventario de prueba incorrecto") }
+        await capture("../resumen.png",dark:false,page:.explore(.scope))
+        for group in r.groups {
+            let kept = group.first(where: { $0.reason != nil })!
+            model.plan.keep(kept,true,in:r)
+            for f in group { model.plan.mark(f,in:r) }
+        }
+        await capture("../duplicados.png",dark:true,page:.explore(.copies))
+        await capture("../mapa.png",dark:false,page:.explore(.map))
+        await capture("../plan.png",dark:false,page:.explore(.plan))
+        window.setContentSize(NSSize(width:760,height:520))
+        await capture("../pequena.png",dark:true,page:.explore(.files))
+        try? fm.removeItem(at:preview.home)
+        exit(0)
+    }
+    if upkeep {
+        await renderMaintenance(model: model, home: preview.home, window: window) { path, dark, page in
+            await capture(path, dark: dark, page: page)
+        }
+        try? FileManager.default.removeItem(at: preview.home)
+        exit(0)
     }
     await capture("docs/PouchBrisa.png", dark: false, page: .overview)
     await capture("docs/PouchBrisa-oscuro.png", dark: true, page: .overview)
@@ -147,5 +189,77 @@ func renderArtwork(model: Model, preview: PreviewData) async {
     await capture(scratch + "lista-compacta.png", dark: false, page: .files(nil))
     try? FileManager.default.removeItem(at: preview.home)
     exit(0)
+}
+
+/// Pantallas de mantenimiento con apps y proyectos ficticios. Se guardan en `PB_REVIEW` para revisarlas.
+@MainActor
+private func renderMaintenance(
+    model: Model, home: URL, window: NSWindow, capture: (String, Bool, Page) async -> Void
+) async {
+    let fm = FileManager.default
+    let out = (ProcessInfo.processInfo.environment["PB_REVIEW"] ?? fm.temporaryDirectory.path) + "/"
+    func add(_ path: String, _ kb: Int, days: Double = 0, text: String? = nil) {
+        let url = home.appendingPathComponent(path)
+        try! fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try! (text.map { Data($0.utf8) } ?? Data(repeating: 9, count: kb * 1024)).write(to: url)
+        let date = Date(timeIntervalSinceNow: -days * 86_400)
+        var parent = url
+        while parent.path.count > home.path.count {
+            try? fm.setAttributes([.modificationDate: date], ofItemAtPath: parent.path)
+            parent.deleteLastPathComponent()
+        }
+    }
+    for (name, version, kb) in [("Cuaderno", "2.4", 9_000), ("Mapas de costa", "1.9", 14_000), ("Editor", "5.0", 3_000)] {
+        let id = "com.ejemplo." + name.replacingOccurrences(of: " ", with: "")
+        add("Applications/\(name).app/Contents/Info.plist", 0, text: """
+            <?xml version="1.0"?><plist version="1.0"><dict><key>CFBundleIdentifier</key><string>\(id)</string>
+            <key>CFBundleShortVersionString</key><string>\(version)</string></dict></plist>
+            """)
+        add("Applications/\(name).app/Contents/MacOS/programa", kb)
+        add("Library/Preferences/\(id).plist", 4)
+        add("Library/Containers/\(id)/Data/Documents/notas.db", kb / 4)
+        add("Library/Application Support/\(id)/datos.db", kb / 6)
+    }
+    for (project, folder, manifest, kb, days) in [
+        ("tienda-web", "node_modules", "package.json", 21_000, 94.0), ("motor", "target", "Cargo.toml", 34_000, 41.0),
+        ("notas", "node_modules", "package.json", 8_000, 3.0), ("analisis", ".venv", "pyproject.toml", 12_000, 120.0),
+    ] {
+        add("src/\(project)/\(manifest)", 0, days: days, text: manifest == "package.json" ? "{}" : "[package]\nname = \"a\"\n")
+        if folder == ".venv" { add("src/\(project)/.venv/pyvenv.cfg", 0, days: days, text: "home = /usr/bin\n") }
+        if folder == "target" { add("src/\(project)/target/CACHEDIR.TAG", 0, days: days, text: "Signature: 8a477f597d28d172789f06886806bc55\n") }
+        add("src/\(project)/\(folder)/contenido.bin", kb, days: days)
+    }
+    add("Library/Application Support/zz.antigua.Dibujo/lienzo.db", 7_000, days: 200)
+    add("Library/Caches/zz.antigua.Dibujo/previas.cache", 5_000, days: 200)
+    add("Library/LaunchAgents/zz.antigua.Dibujo.ayuda.plist", 0, days: 200, text: """
+        <?xml version="1.0"?><plist version="1.0"><dict><key>Label</key><string>zz.antigua.Dibujo.ayuda</string>
+        <key>ProgramArguments</key><array><string>/Applications/ZZ Dibujo antiguo.app/Contents/MacOS/ayuda</string></array></dict></plist>
+        """)
+    func settle() async { for _ in 0..<300 where model.busy { try? await Task.sleep(for: .milliseconds(100)) } }
+
+    await capture(out + "apps-inicio.png", false, .tool(.apps))
+    model.setProjectRoots(Model.startingRoots(model.defaults, home: home))
+    await capture(out + "proyectos-inicio.png", true, .tool(.projects))
+    model.search(.apps)
+    await settle()
+    await capture(out + "apps.png", false, .tool(.apps))
+    if let app = model.tools[.apps]?.rows.first { model.inspect(app) }
+    await settle()
+    await capture(out + "apps-detalle.png", true, .tool(.apps))
+    model.search(.orphans)
+    await settle()
+    await capture(out + "restos.png", false, .tool(.orphans))
+    model.search(.projects)
+    await settle()
+    model.mark(model.idle(model.tools[.projects]?.rows ?? []), true, in: .projects)
+    await capture(out + "proyectos.png", false, .tool(.projects))
+    model.navigate(.tool(.status))
+    try? await Task.sleep(for: .seconds(9))
+    await capture(out + "estado.png", false, .tool(.status))
+    await capture(out + "estado-oscuro.png", true, .tool(.status))
+    window.setContentSize(NSSize(width: 760, height: 520))
+    await capture(out + "proyectos-pequena.png", true, .tool(.projects))
+    await capture(out + "apps-detalle-pequena.png", false, .tool(.apps))
+    await capture(out + "estado-pequena.png", false, .tool(.status))
 }
 #endif

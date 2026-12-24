@@ -3,6 +3,20 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 plutil -lint Resources/Info.plist
+export PATH="$HOME/.cargo/bin:$PATH"
+export MACOSX_DEPLOYMENT_TARGET=14.0
+export CARGO_TARGET_DIR="$PWD/Engine/target"
+(
+    cd Engine
+    cargo test --release --locked
+    for arch in aarch64 x86_64; do
+        cargo build --release --locked --target "$arch-apple-darwin"
+    done
+)
+mkdir -p Bridge/lib
+lipo -create Engine/target/{aarch64,x86_64}-apple-darwin/release/libpouchbrisa.a -output Bridge/lib/libpouchbrisa.a
+# SwiftPM does not track changes to the archive behind -lpouchbrisa.
+swift package clean
 swift test
 args=(-c release --arch arm64 --arch x86_64)
 swift build "${args[@]}"

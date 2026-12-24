@@ -7,3 +7,6 @@ DerivedData/
 xcuserdata/
 __pycache__/
 REVISION-CLAUDE.md
+
+/Engine/target/
+/Bridge/lib/

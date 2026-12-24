@@ -1,0 +1,33 @@
+name: PouchBrisa · macOS
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - name: Preparar Rust para Apple Silicon e Intel
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+          rustup component add clippy rustfmt
+      - name: Revisar el motor
+        working-directory: Engine
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+      - name: Probar, compilar y verificar
+        run: bash build.sh
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: PouchBrisa-universal
+          path: build/PouchBrisa-Mac.zip
+          if-no-files-found: error

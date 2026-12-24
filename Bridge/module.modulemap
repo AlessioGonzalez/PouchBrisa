@@ -1,0 +1,4 @@
+module BrisaBridge {
+    header "include/BrisaBridge.h"
+    export *
+}

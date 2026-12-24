@@ -14,19 +14,6 @@ public enum FileGroup: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    func accepts(_ name: String) -> Bool {
-        let path = name.lowercased() as NSString
-        let ext = path.pathExtension
-        switch self {
-        case .cache:
-            return !["db", "sqlite", "sqlite3", "plist", "lock", "ldb", "keychain", "keychain-db"].contains(ext)
-                && !["-wal", "-shm", "-journal"].contains(where: path.hasSuffix)
-        case .logs:
-            return ext == "log" || (ext == "gz" && (path.deletingPathExtension as NSString).pathExtension == "log")
-        case .reports: return ["crash", "ips", "hang", "spin", "diag"].contains(ext)
-        case .installers: return ["dmg", "pkg"].contains(ext)
-        }
-    }
 }
 
 public struct ScanOptions: Sendable, Equatable {
@@ -48,15 +35,14 @@ public struct Candidate: Identifiable, Sendable {
     public let category: FileGroup
     public let bytes: Int64
     public let modified: Date
-    fileprivate let inode: ino_t
-    fileprivate let device: dev_t
-    fileprivate let changed: timespec
-    fileprivate let cutoff: Date
+    fileprivate let index: Int
+    fileprivate let report: NativeReport
 }
 
 public struct Inventory: Sendable {
     public var files = [Candidate]()
     public var inaccessible = 0
+    public var incomplete = Set<FileGroup>()
     public init() {}
 }
 
@@ -65,6 +51,7 @@ public struct Receipt: Sendable {
     public var bytes: Int64 = 0
     public var changed = 0
     public var failed = 0
+    public var attempted = Set<String>()
     /// Items that were swapped after the check and could not be put back.
     public var misplaced = [URL]()
     /// Moved, but the system did not report where, so the identity could not be checked.
@@ -78,136 +65,63 @@ public struct Cleaner: Sendable {
         self.home = home.standardizedFileURL.resolvingSymlinksInPath()
     }
 
-    private func folder(_ category: FileGroup) -> URL {
-        home.appendingPathComponent(category.root, isDirectory: true)
-    }
-
-    // Reject redirects along the whole path, including a symlinked Library or Downloads.
-    private func safePath(_ url: URL) -> Bool {
-        let clean = url.standardizedFileURL
-        return clean.path.hasPrefix(home.path + "/") && clean.path == url.path
-            && clean.resolvingSymlinksInPath().path == clean.path
-    }
-
-    private func inspect(_ url: URL, category: FileGroup, cutoff: Date, device: dev_t) -> Candidate? {
-        var info = stat()
-        guard category.accepts(url.lastPathComponent), lstat(url.path, &info) == 0,
-              info.st_dev == device, info.st_mode & S_IFMT == S_IFREG,
-              info.st_uid == getuid(), info.st_nlink == 1, info.st_size > 0,
-              info.st_flags & UInt32(UF_IMMUTABLE | SF_IMMUTABLE | UF_HIDDEN) == 0,
-              info.st_blocks > 0 else { return nil }
-        let date = Date(timeIntervalSince1970: TimeInterval(info.st_mtimespec.tv_sec))
-        guard date < cutoff else { return nil }
-        return Candidate(id: url.path, url: url, searchKey: Self.fold(url.path),
-                         nameKey: Self.naturalKey(url.lastPathComponent),
-                         category: category, bytes: Int64(info.st_blocks) * 512,
-                         modified: date, inode: info.st_ino, device: device,
-                         changed: info.st_ctimespec, cutoff: cutoff)
-    }
-
-    public func scan(_ options: ScanOptions, now: Date = Date(),
-                     progress: @Sendable (FileGroup) -> Void = { _ in }) throws -> Inventory {
-        let cutoff = now.addingTimeInterval(-Double(max(1, options.days)) * 86_400)
-        let fm = FileManager.default
+    public func scan(_ options: ScanOptions, now: Date = Date(), excluded: [URL] = [],
+                     gate: ScanGate = ScanGate()) throws -> Inventory {
+        var scope = Scope()
+        scope.quick = true
+        scope.excluded = excluded
+        let report = try NativeReport(home:home, scope:scope, options:options, gate:gate, quickOnly:true, now:now)
+        let summary = try report.summary()
         var result = Inventory()
-        var base = stat()
-        guard lstat(home.path, &base) == 0 else { throw CocoaError(.fileReadNoSuchFile) }
-        let keys: Set<URLResourceKey> = [.isDirectoryKey, .isSymbolicLinkKey, .isPackageKey, .isRegularFileKey]
-        for category in FileGroup.allCases where options.categories.contains(category) {
-            try Task.checkCancellation()
-            progress(category)
-            let root = folder(category)
-            var directory = stat()
-            guard lstat(root.path, &directory) == 0 else {
-                if errno != ENOENT { result.inaccessible += 1 }
-                continue
-            }
-            guard safePath(root), directory.st_mode & S_IFMT == S_IFDIR,
-                  directory.st_dev == base.st_dev else { result.inaccessible += 1; continue }
-            var queue = [root]
-            while let current = queue.popLast() {
-                try Task.checkCancellation()
-                guard safePath(current) else { result.inaccessible += 1; continue }
-                let entries: [URL]
-                do {
-                    entries = try fm.contentsOfDirectory(at: current, includingPropertiesForKeys: Array(keys),
-                                                         options: [.skipsHiddenFiles])
-                } catch { result.inaccessible += 1; continue }
-                for entry in entries {
-                    try Task.checkCancellation()
-                    do {
-                        let values = try entry.resourceValues(forKeys: keys)
-                        // Keep the same home spelling even when Foundation returns a /private/var URL.
-                        let url = current.appendingPathComponent(entry.lastPathComponent, isDirectory: values.isDirectory == true)
-                        guard values.isSymbolicLink != true, values.isPackage != true else { continue }
-                        if values.isDirectory == true {
-                            // Diagnostic reports have their own category, only at the top of Logs.
-                            guard category != .installers,
-                                  !(category == .logs && current == root
-                                    && url.lastPathComponent.lowercased() == "diagnosticreports")
-                            else { continue }
-                            var sub = stat()
-                            if lstat(url.path, &sub) == 0, sub.st_dev == base.st_dev,
-                               sub.st_mode & S_IFMT == S_IFDIR { queue.append(url) }
-                        } else if values.isRegularFile == true,
-                                  let item = inspect(url, category: category, cutoff: cutoff, device: base.st_dev) {
-                            result.files.append(item)
-                        }
-                    } catch { result.inaccessible += 1 }
-                }
-            }
+        result.inaccessible = summary.issues.values.reduce(0,+)
+        result.incomplete = Set(summary.incomplete.map { FileGroup.allCases[$0] })
+        result.files.reserveCapacity(report.count)
+        for i in 0..<report.count {
+            let row = try report.item(i)
+            guard row.quick >= 0, row.reason.length == 0 else { continue }
+            let path = displayPath(row.path.value)
+            let url = URL(fileURLWithPath:path, isDirectory:false)
+            result.files.append(Candidate(id:path, url:url, searchKey:Self.fold(path),
+                nameKey:Self.naturalKey(url.lastPathComponent), category:FileGroup.allCases[Int(row.quick)],
+                bytes:Int64(row.bytes), modified:Date(timeIntervalSince1970:Double(row.modified)), index:i, report:report))
         }
-        try Task.checkCancellation()
-        result.files.sort { $0.bytes > $1.bytes }
         return result
     }
 
-    public func trash(_ files: [Candidate],
-                      progress: @Sendable (Int) -> Void = { _ in }) -> Receipt {
-        move(files, progress: progress) { url in
-            var result: NSURL?
-            try FileManager.default.trashItem(at: url, resultingItemURL: &result)
-            return result as URL?
+    public func trash(_ files: [Candidate], gate: ScanGate = ScanGate()) -> Receipt {
+        transfer(files, gate:gate, mock:nil)
+    }
+
+    func move(_ files: [Candidate], send: (URL) throws -> URL?) -> Receipt {
+        withoutActuallyEscaping(send) {
+            let mock = MockTransfer($0)
+            return transfer(files, gate:mock.gate, mock:mock)
         }
     }
 
-    /// Moves each candidate with `send`, which returns where the item ended up.
-    /// Every item is checked again right before the move, and the moved item is
-    /// compared with the scanned one afterwards. If another file took its place
-    /// between the check and the move, it is put back and counted as changed.
-    func move(_ files: [Candidate], progress: @Sendable (Int) -> Void = { _ in },
-              send: (URL) throws -> URL?) -> Receipt {
-        var receipt = Receipt()
-        for (index, item) in files.enumerated() {
-            if Task.isCancelled { break }
-            defer { if index % 20 == 0 || index + 1 == files.count { progress(index + 1) } }
-            guard item.url.path.hasPrefix(folder(item.category).path + "/"),
-                  safePath(item.url),
-                  let current = inspect(item.url, category: item.category, cutoff: item.cutoff, device: item.device),
-                  current.inode == item.inode, current.bytes == item.bytes,
-                  current.changed.tv_sec == item.changed.tv_sec,
-                  current.changed.tv_nsec == item.changed.tv_nsec else {
-                receipt.changed += 1
-                continue
-            }
-            let destination: URL?
-            do { destination = try send(item.url) } catch { receipt.failed += 1; continue }
-            guard let destination else { receipt.unverified += 1; continue }
-            if !sameFile(destination, as: item) {
-                // Another file was swapped in after the check: return it to its place,
-                // only into a parent that is still safe and without replacing anything.
-                if safePath(item.url.deletingLastPathComponent()),
-                   renamex_np(destination.path, item.url.path, UInt32(RENAME_EXCL)) == 0 {
-                    receipt.changed += 1
-                } else {
-                    receipt.misplaced.append(destination)
-                }
-                continue
-            }
-            receipt.moved.insert(item.id)
-            receipt.bytes += item.bytes
+    private func transfer(_ files: [Candidate], gate: ScanGate, mock: MockTransfer?) -> Receipt {
+        var result = Receipt()
+        guard let report = files.first?.report else { return result }
+        result.attempted = Set(files.map(\.id))
+        guard report.home == home, files.allSatisfy({ $0.report === report }) else {
+            result.changed = files.count
+            return result
         }
-        return receipt
+        guard let receipt = try? report.transfer(files.map(\.index), kept:[], gate:gate, mock:mock) else {
+            result.unverified = files.count
+            return result
+        }
+        let moved = Set(receipt.moved), pending = Set(receipt.pending)
+        for file in files {
+            if moved.contains(file.index) { result.moved.insert(file.id) }
+            if pending.contains(file.index) { result.attempted.remove(file.id) }
+        }
+        result.bytes = receipt.bytes
+        result.failed = receipt.failed.count
+        result.changed = receipt.changed.count
+        result.misplaced = receipt.misplaced.map { URL(fileURLWithPath:displayPath($0), isDirectory:false) }
+        result.unverified = receipt.uncertain.count - receipt.misplaced.count
+        return result
     }
 
     static func fold(_ text: String) -> String {
@@ -226,10 +140,6 @@ public struct Cleaner: Sendable {
         return key
     }
 
-    private func sameFile(_ url: URL, as item: Candidate) -> Bool {
-        var info = stat()
-        return lstat(url.path, &info) == 0 && info.st_ino == item.inode && info.st_dev == item.device
-    }
 }
 
 // MARK: - Review list
