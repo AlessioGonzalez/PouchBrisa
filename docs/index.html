@@ -4,222 +4,82 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PouchBrisa: limpia tu Mac, solo lo que tú marques</title>
-<meta name="description" content="Encuentra duplicados, restos de apps, dependencias de proyectos, cachés e instaladores antiguos en tu Mac. Tú marcas qué va a la Papelera. Gratis, de código abierto y sin red.">
-<meta name="theme-color" content="#CFE9EE">
+<meta name="description" content="PouchBrisa encuentra duplicados, restos de apps, cachés e instaladores antiguos. Tú eliges qué va a la Papelera. No se conecta a internet. Código abierto.">
+<meta name="theme-color" content="#08090b">
 <link rel="canonical" href="https://alessiogonzalez.github.io/PouchBrisa/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_ES">
 <meta property="og:title" content="PouchBrisa: limpia tu Mac, solo lo que tú marques">
-<meta property="og:description" content="Duplicados, restos de apps, cachés e instaladores antiguos. Tú decides qué va a la Papelera.">
+<meta property="og:description" content="PouchBrisa encuentra duplicados, restos de apps, cachés e instaladores antiguos. Tú eliges qué va a la Papelera. No se conecta a internet. Código abierto.">
 <meta property="og:url" content="https://alessiogonzalez.github.io/PouchBrisa/">
-<meta property="og:image" content="https://alessiogonzalez.github.io/PouchBrisa/web/og.jpg">
+<meta property="og:image" content="https://alessiogonzalez.github.io/PouchBrisa/web/pagina/compartir.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Archivos como hojas de papel, dos de ellas marcadas para la Papelera">
+<meta property="og:image:alt" content="Hojas archivadas en un módulo de aluminio negro; una lleva el borde turquesa">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/svg+xml" href="web/logo.svg">
-<link rel="preload" href="web/Outfit-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="web/brisa.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"PouchBrisa","applicationCategory":"UtilitiesApplication","operatingSystem":"macOS 14","softwareVersion":"2.0.0","description":"Duplicados, restos de apps, cachés y archivos antiguos para Mac: revisas y marcas antes de mandar nada a la Papelera.","license":"https://opensource.org/license/mit","url":"https://alessiogonzalez.github.io/PouchBrisa/","downloadUrl":"https://github.com/AlessioGonzalez/PouchBrisa/releases/latest/download/PouchBrisa-Mac.zip","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"author":{"@type":"Person","name":"Alessio Gonzalez"}}</script>
-<link rel="stylesheet" href="web/familia.css">
+<link rel="icon" href="web/pagina/pouch-icono.svg">
+<link rel="stylesheet" href="web/pagina/pagina.css">
+<noscript><style>.muestra,.copia,.universo{display:none!important}</style></noscript>
 </head>
-<body>
+<body data-producto="brisa">
 <a class="saltar" href="#contenido">Saltar al contenido</a>
-<header class="cab">
-  <a class="marca" href="#contenido"><img src="web/logo.svg" width="55" height="48" alt="">PouchBrisa</a>
-  <nav aria-label="Principal"><a href="#donde">Dónde mira</a><a href="#app">Qué responde</a><a href="#nunca">Qué no toca</a><a href="informe.html">Informe</a><a href="#instalar">Instalar</a></nav>
-</header>
-
+<header class="cab"><a class="marca" href="./"><img src="web/pagina/pouch-blanco.svg" alt="" width="32" height="32">PouchBrisa</a>
+<nav aria-label="Principal"><a href="#video">Vídeo</a><a href="#preguntas">Qué responde</a><a href="#carpetas">Qué mira</a><a href="#limites">Qué no toca</a><a href="#cifras">Cifras</a><a class="fijo" href="#instalar">Instalar</a></nav></header>
 <main id="contenido">
-<section class="portada" data-3d>
-  <canvas class="aire" id="aire" aria-hidden="true"></canvas>
-  <h1>Limpia tu Mac. <br>Solo lo que <br>tú marques.</h1>
-  <div class="entrada">
-    <p>PouchBrisa encuentra duplicados, restos de apps, cachés e instaladores antiguos. Tú eliges qué va a la Papelera. Nunca la vacía.</p>
-    <a class="boton" href="https://github.com/AlessioGonzalez/PouchBrisa/releases/latest/download/PouchBrisa-Mac.zip">Descargar para Mac</a>
-    <svg class="kibi" id="kibi" viewBox="-2 2 100 78" aria-hidden="true">
-      <g class="soplo" transform="rotate(-24 34 52)" fill="none" stroke="#0C3840" stroke-width="1.5" stroke-linecap="round"><path pathLength="1" d="M31 52C8 56-14 44-34 54s-34 20-52 14"/><path pathLength="1" d="M32 55C12 64-8 58-26 68s-30 16-46 12"/><path pathLength="1" d="M30 49C10 46-6 36-28 42s-26 12-40 8"/></g>
-      <g class="cola"><path d="M66 57c9-6 12 4 24-3l1.5 9.5c-10 6-15-1-25.5 5z" fill="#0C6E78" stroke="#0C3840" stroke-width="2" stroke-linejoin="round"/></g>
-      <g stroke="#8E4A24" stroke-width="2"><circle cx="19" cy="19" r="10" fill="#EBA45E"/><circle cx="61" cy="19" r="10" fill="#EBA45E"/><path d="M40 12C60 12 72 28 72 46S60 75 40 75 8 64 8 46 20 12 40 12z" fill="#EBA45E"/></g>
-      <circle cx="19" cy="19" r="4.8" fill="#F3A99C"/><circle cx="61" cy="19" r="4.8" fill="#F3A99C"/>
-      <path d="M40 32c14 0 23 8 23 20S53 73.5 40 73.5 17 64 17 52s9-20 23-20z" fill="#FCE8CC"/>
-      <g class="mofletes" fill="#F3A99C"><ellipse cx="20" cy="49" rx="5.5" ry="3.6"/><ellipse cx="60" cy="49" rx="5.5" ry="3.6"/></g>
-      <path d="M23.5 39q5-6 10 0M46.5 39q5-6 10 0" fill="none" stroke="#2B1A10" stroke-width="2.8" stroke-linecap="round"/>
-      <ellipse cx="40" cy="43.5" rx="3.3" ry="2.3" fill="#8E4A35"/>
-      <path class="risa" d="M35.5 47.5q4.5 4 4.5 0q0 4 4.5 0" stroke="#8E4A35" stroke-width="2" fill="none" stroke-linecap="round"/>
-      <ellipse class="boca" cx="40" cy="50.5" rx="3" ry="3.4" fill="#5c1f16"/>
-      <path d="M9 56c18 9 44 9 62 0l.5 9c-19 9.5-44 9.5-63 0z" fill="#0C6E78" stroke="#0C3840" stroke-width="2" stroke-linejoin="round"/>
-    </svg>
-  </div>
-  <div class="sitio" id="sitio" aria-hidden="true"></div>
-  <ul class="hojas" id="hojas" aria-label="Archivos de ejemplo">
-    <li><button type="button" class="hoja" aria-pressed="false" style="--c: var(--c1);"><b>miniaturas<wbr>.cache</b><span><i></i>Caché</span><span>86,4 MB, hace 71 días</span></button></li>
-    <li><button type="button" class="hoja" aria-pressed="false" style="--c: var(--c4);"><b>Editor-2<wbr>.1.dmg</b><span><i></i>Instalador</span><span>212,0 MB, hace 140 días</span></button></li>
-    <li><button type="button" class="hoja" aria-pressed="false" style="--c: var(--c2);"><b>sincroniza<wbr>.log</b><span><i></i>Registro</span><span>4,2 MB, hace 45 días</span></button></li>
-    <li><button type="button" class="hoja" aria-pressed="false" style="--c: var(--c1);"><b>mapa sin conexión<wbr>.data</b><span><i></i>Caché</span><span>154,8 MB, hace 38 días</span></button></li>
-    <li><button type="button" class="hoja" aria-pressed="false" style="--c: var(--c3);"><b>Visor_2026-10-02<wbr>.crash</b><span><i></i>Diagnóstico</span><span>0,3 MB, hace 82 días</span></button></li>
-    <li><button type="button" class="hoja" aria-pressed="false" style="--c: var(--c1);"><b>fuentes-web<wbr>.cache</b><span><i></i>Caché</span><span>31,7 MB, hace 60 días</span></button></li>
-    <li><button type="button" class="hoja" aria-pressed="false" style="--c: var(--c4);"><b>instala-impresora<wbr>.pkg</b><span><i></i>Instalador</span><span>48,5 MB, hace 210 días</span></button></li>
-    <li><button type="button" class="hoja" aria-pressed="false" style="--c: var(--c2);"><b>arranque<wbr>.log.gz</b><span><i></i>Registro</span><span>1,1 MB, hace 95 días</span></button></li>
-  </ul>
-  <div class="mando">
-    <div class="papelera" id="papelera" aria-hidden="true"><svg viewBox="0 0 64 68"><path fill="#0C3840" d="M8 16h48l-5 46a6 6 0 01-6 5H19a6 6 0 01-6-5zM4 8h18l3-5h14l3 5h18v5H4z"/></svg><b id="cuenta"></b></div>
-    <p id="dice" role="status"></p>
-    <button class="texto" id="cancela" type="button" hidden>Cancelar</button>
-    <button class="texto" id="vuelve" type="button" hidden>Devolver todo</button>
-    <button class="boton" id="mover" type="button" disabled>A la Papelera…</button>
-  </div>
-  <p class="pie-demo">Prueba en el navegador con archivos inventados. No lee ni mueve nada de tu equipo.</p>
-</section>
-
-<section class="donde" id="donde" data-3d data-c="1">
-  <p class="fantasma" id="fantasma" aria-hidden="true">Cachés</p>
-  <canvas id="carpeta" aria-hidden="true"></canvas>
-  <div class="cuenta-carpeta">
-    <h2>Mira en cuatro carpetas</h2>
-    <p class="grande">El análisis rápido propone lo que lleva más de 30 días sin cambios. Puedes ajustarlo a 7, 14, 60 o 90.</p>
-    <dl class="sitios" id="sitios" aria-live="polite">
-    <div><dt>Cachés de apps</dt><dd><code>~/Library/Caches</code>. Deja fuera bases de datos, preferencias, bloqueos y llaveros.</dd></div>
-    <div><dt>Registros</dt><dd><code>~/Library/Logs</code>. Archivos .log y .log.gz.</dd></div>
-    <div><dt>Diagnósticos</dt><dd><code>~/Library/Logs/<wbr>DiagnosticReports</code>. Informes de cierres y bloqueos de apps.</dd></div>
-    <div><dt>Instaladores</dt><dd><code>~/Downloads</code>. Solo .dmg, .pkg, .iso y .xip. Viene desactivada, y macOS te pide permiso al activarla.</dd></div>
-    </dl>
-    <div class="elige" id="elige" role="group" aria-label="Carpeta" hidden><button type="button" aria-pressed="true">Cachés</button><button type="button" aria-pressed="false">Registros</button><button type="button" aria-pressed="false">Diagnósticos</button><button type="button" aria-pressed="false">Instaladores</button></div>
-  </div>
-  <svg class="carpeta-svg" viewBox="0 0 320 260" aria-hidden="true">
-    <path fill="#fff" fill-opacity=".28" d="M30 72q0-12 12-12h70l20 18h146q12 0 12 12v140H30z"/>
-    <g fill="#fffaf1"><rect x="66" y="22" width="112" height="150" rx="5" transform="rotate(-7 122 97)"/><rect x="142" y="42" width="112" height="150" rx="5" transform="rotate(6 198 117)"/></g>
-    <g stroke="#0C3840" stroke-opacity=".22" stroke-width="7" stroke-linecap="round"><path d="M80 52l66-8M84 74l74-9M164 68l68 7M162 90l52 5"/></g>
-    <path style="fill:var(--fondo)" d="M24 122q-1-12 11-12h250q12 0 11 12l-10 108q-1 11-12 11H46q-11 0-12-11z"/>
-    <path fill="#fff" fill-opacity=".34" stroke="#fff" stroke-width="3" d="M24 122q-1-12 11-12h250q12 0 11 12l-10 108q-1 11-12 11H46q-11 0-12-11z"/>
-    <rect x="62" y="150" width="112" height="40" rx="6" fill="#fffaf1"/><path stroke="#0C3840" stroke-opacity=".45" stroke-width="6" stroke-linecap="round" d="M78 165h66M78 177h42"/>
-  </svg>
-</section>
-
-<section class="app" id="app">
-  <div class="fila">
-    <div><h2>Pregúntale a tu Mac</h2><p>Elige una pregunta y mira la respuesta en la app. Son capturas reales con datos ficticios.</p></div>
-    <div class="grupo" data-k="tema" role="group" aria-label="Tema"><button type="button" data-v="claro" aria-pressed="true">Claro</button><button type="button" data-v="oscuro" aria-pressed="false">Oscuro</button></div>
-  </div>
-  <!-- Sin JavaScript se leen todas; con él, cada pregunta es un botón que cambia la captura. -->
-  <dl class="preguntas" id="preguntas" data-vistas="resumen duplicados apps proyectos estado">
+<div class="hero" style="--pos:92%"><picture><img src="web/pagina/brisa-hero.webp" alt="Hojas de papel archivadas de canto en aluminio negro; una sobresale con el borde turquesa" width="2000" height="1250" fetchpriority="high"></picture>
+<div class="titular"><h1>Limpia tu Mac. Solo lo que tú marques.</h1><p class="entrada">PouchBrisa encuentra duplicados, restos de apps, cachés e instaladores antiguos. Tú decides qué va a la Papelera.</p><p class="acciones"><a class="boton" href="#instalar">Instalar PouchBrisa</a><a href="informe.html">Leer el informe técnico</a></p></div></div>
+<section class="pase" id="video" aria-labelledby="t-video"><div class="caja"><div><h2 id="t-video">PouchBrisa, en 36 segundos</h2><p class="entrada">Sin voz. Los textos se leen en pantalla y la música es opcional. Muestra el análisis rápido de la versión 0.3.1.</p></div>
+<video controls playsinline preload="none" width="1920" height="1080" poster="web/pagina/brisa-video.webp" aria-label="Vídeo explicativo de PouchBrisa, sin voz"><source src="web/pagina/brisa-video.mp4" type="video/mp4"></video>
+<details><summary>Leer el vídeo</summary><ol><li>PouchBrisa limpia tu Mac y solo toca lo que tú marcas.</li><li>Busca en cuatro sitios archivos que llevan más de 30 días sin cambios.</li><li>Muestra cada archivo con su carpeta y su tamaño, para que decidas tú.</li><li>Nada viene marcado. Lo que tú marcas va a la Papelera.</li><li>Nunca vacía la Papelera. El espacio se libera cuando la vacías tú.</li><li>Busca un nombre entre 300.000 archivos en 39 milésimas de segundo.</li></ol></details></div></section>
+<figure class="app"><picture><source media="(max-width:800px)" srcset="web/pagina/movil-archivos-oscuro.webp" width="760" height="760"><img src="web/pagina/PouchBrisa-archivos-oscuro.webp" width="1600" height="1088" fetchpriority="high" alt="Lista de archivos de PouchBrisa en modo oscuro, con casillas para marcar, carpeta y tamaño"></picture><figcaption class="nota">Captura real de la app con datos ficticios.</figcaption></figure>
+<section class="grafito" id="preguntas"><div class="caja par"><h2>Pregúntale a tu Mac</h2><dl>
     <div><dt>¿Qué puedo quitar ya?</dt><dd>El Resumen suma cachés, registros, diagnósticos e instaladores antiguos, y te dice de dónde sale cada mega.</dd></div>
-    <div><dt>¿Qué tengo repetido?</dt><dd>Compara los archivos byte a byte. Eliges la copia que se queda y vuelve a comprobarla antes de mover las demás. Las fotos y los vídeos parecidos salen aparte.</dd></div>
+    <div><dt>¿Qué tengo repetido?</dt><dd>Compara los archivos byte a byte. Eliges la copia que se queda y vuelve a comprobarla antes de mover las demás.</dd></div>
     <div><dt>¿Qué deja una app al irse?</dt><dd>Reúne la app y los datos que llevan su identificador exacto. Lo que puede ser tuyo aparece sin marcar. También busca restos de apps que ya no están.</dd></div>
-    <div><dt>¿Cuánto pesan mis proyectos?</dt><dd>Encuentra <code>node_modules</code>, <code>target</code> y otras carpetas que se vuelven a generar, cachés de desarrollo y modelos de IA. Si Git guarda algo dentro, no se tocan.</dd></div>
-    <div><dt>¿Cómo va mi Mac ahora?</dt><dd>Procesador, memoria, disco, red, batería y las apps que más consumen. Una nota de salud te explica cada punto que resta.</dd></div>
-  </dl>
-<div class="mesa" id="mesa">
-    <div class="camara">
-      <div class="mac"><picture><source id="captura-movil" media="(max-width:700px)" srcset="web/movil-resumen-claro.webp" width="760" height="760"><img id="captura" src="web/vista-resumen-claro.webp" width="1600" height="1088" loading="lazy" alt="Resumen de PouchBrisa con el espacio estimado y las cuatro categorías, en modo claro, con datos ficticios"></picture></div>
-      <div class="peana" aria-hidden="true"></div>
-      <img class="reflejo" id="reflejo" src="web/vista-resumen-claro.webp" width="1600" height="1088" loading="lazy" alt="" aria-hidden="true">
-      <img class="kibi-mesa" src="web/logo.svg" width="64" height="64" loading="lazy" alt="" aria-hidden="true">
-    </div>
-  </div>
-</section>
-
-<!-- Muro: sin WebGL es un mosaico que se desplaza en horizontal; con WebGL, galeria.js lo levanta en 3D. -->
-<section class="muro" id="muro" aria-labelledby="muro-titulo">
-  <div class="muro-cab">
-    <h2 id="muro-titulo">La app, hoja a hoja</h2>
-    <p>Mueve el muro y elige una hoja para verla de cerca. Son capturas reales con datos ficticios.</p>
-  </div>
-  <div class="muro-vano" id="muro-vano">
-    <ul class="muro-hojas" id="muro-hojas" aria-label="Vistas de la app">
-      <li data-p="resumen" style="--f:1;--s:29"><a href="web/muro-resumen.webp"><img src="web/muro-resumen.webp" width="1600" height="1088" loading="lazy" decoding="async" alt="Resumen con 247,28 MB estimados y las cuatro categorías"></a><p><b>Resumen</b> <span>El espacio estimado y de dónde sale.</span></p></li>
-      <li data-p="anillo" style="--f:1;--s:20"><a href="web/muro-anillo.webp"><img src="web/muro-anillo.webp" width="900" height="900" loading="lazy" decoding="async" alt="Anillo de colores con 247,28 MB estimados en el centro"></a><p><b>El anillo</b> <span>Cada color es una categoría. La cifra es una estimación hasta que vacías la Papelera.</span></p></li>
-      <li data-p="barras" style="--f:1;--s:36"><a href="web/muro-barras.webp"><img src="web/muro-barras.webp" width="1200" height="340" loading="lazy" decoding="async" alt="Gráfico de barras con el tamaño de cuatro limpiezas"></a><p><b>Barras de Actividad</b> <span>El tamaño de cada limpieza, comparado con las demás.</span></p></li>
-      <li data-p="archivos" style="--f:1;--s:29"><a href="web/muro-archivos.webp"><img src="web/muro-archivos.webp" width="1500" height="1020" loading="lazy" decoding="async" alt="Lista de archivos en modo oscuro con cuatro marcados"></a><p><b>Archivos, en oscuro</b> <span>Busca, ordena y marca lo que reconozcas.</span></p></li>
-      <li data-p="papelera" style="--f:1;--s:32"><a href="web/muro-papelera.webp"><img src="web/muro-papelera.webp" width="1000" height="260" loading="lazy" decoding="async" alt="Botones Desmarcar todo y A la Papelera"></a><p><b>A la Papelera…</b> <span>El aviso te enseña el recuento y el tamaño antes de mover nada.</span></p></li>
-      <li data-p="ajustes" style="--f:1;--s:20"><a href="web/muro-ajustes.webp"><img src="web/muro-ajustes.webp" width="912" height="926" loading="lazy" decoding="async" alt="Ajustes de apariencia: tema, fondo, brillo de color y densidad"></a><p><b>Apariencia</b> <span>Tema automático, claro u oscuro, fondo, color del brillo y densidad de la lista.</span></p></li>
-      <li data-p="apps" style="--f:1;--s:29"><a href="web/muro-apps.webp"><img src="web/muro-apps.webp" width="1500" height="1020" loading="lazy" decoding="async" alt="Una app con sus preferencias marcadas y sus datos personales sin marcar"></a><p><b>Desinstalar apps</b> <span>La app y sus datos. Lo que puede ser tuyo aparece sin marcar.</span></p></li>
-      <li data-p="duplicados" style="--f:2;--s:29"><a href="web/muro-duplicados.webp"><img src="web/muro-duplicados.webp" width="1500" height="1020" loading="lazy" decoding="async" alt="Dos grupos de copias en modo oscuro, con una copia conservada en cada uno"></a><p><b>Duplicados</b> <span>Eliges qué copia se queda antes de marcar las demás.</span></p></li>
-      <li data-p="fila" style="--f:2;--s:36"><a href="web/muro-fila.webp"><img src="web/muro-fila.webp" width="1100" height="408" loading="lazy" decoding="async" alt="Tres archivos de la lista; region-norte.tiles está marcado"></a><p><b>Un archivo de cerca</b> <span>Nombre, carpeta y casilla. Solo se mueve lo que marcas.</span></p></li>
-      <li data-p="proyectos" style="--f:2;--s:29"><a href="web/muro-proyectos.webp"><img src="web/muro-proyectos.webp" width="1500" height="1020" loading="lazy" decoding="async" alt="Cuatro proyectos en modo oscuro con dos carpetas marcadas"></a><p><b>Proyectos y cachés</b> <span>Las carpetas que se vuelven a generar, agrupadas por proyecto.</span></p></li>
-      <li data-p="muestras" style="--f:2;--s:32"><a href="web/muro-muestras.webp"><img src="web/muro-muestras.webp" width="900" height="190" loading="lazy" decoding="async" alt="Cuatro muestras de color y la opción sin brillo"></a><p><b>Color del brillo</b> <span>Se cambia en Ajustes, dentro de Apariencia.</span></p></li>
-      <li data-p="actividad" style="--f:2;--s:34"><a href="web/muro-actividad.webp"><img src="web/muro-actividad.webp" width="1500" height="840" loading="lazy" decoding="async" alt="Actividad con seis limpiezas y su gráfico de barras"></a><p><b>Actividad</b> <span>El historial guarda fecha, recuento y tamaño. Sin nombres ni rutas.</span></p></li>
-      <li data-p="categorias" style="--f:2;--s:27"><a href="web/muro-categorias.webp"><img src="web/muro-categorias.webp" width="1000" height="732" loading="lazy" decoding="async" alt="Categorías con el número de archivos y el tamaño de cada una"></a><p><b>Las cuatro categorías</b> <span>Cachés, registros, diagnósticos e instaladores, cada una con su recuento.</span></p></li>
-    </ul>
-  </div>
-  <dialog class="visor" id="visor" aria-labelledby="visor-nombre" aria-describedby="visor-frase">
-    <div class="visor-marco"><div class="visor-hoja"><img id="visor-img" src="web/logo.svg" width="1600" height="1088" alt=""></div></div>
-    <div class="visor-texto"><h3 id="visor-nombre">Vista</h3><p id="visor-frase"></p><button class="boton" id="visor-cierra" type="button" autofocus>Cerrar</button></div>
-  </dialog>
-</section>
-
-<section class="nunca" id="nunca">
-  <h2>Lo que no toca</h2>
-  <p class="grande">Aunque sople, esto se queda en su sitio.</p>
-  <ul>
-    <li><h3>Tu Papelera</h3><p>Lo que mueves se queda ahí hasta que tú la vacíes en Finder. Hasta entonces no se libera espacio.</p></li>
-    <li><h3>Lo que no ves</h3><p>Si una búsqueda oculta algo que habías marcado, el botón se bloquea hasta que revises toda la selección.</p></li>
-    <li><h3>Un archivo que ha cambiado</h3><p>Antes de mover repite las comprobaciones. Si el tamaño, la fecha o el propio archivo no coinciden, lo deja donde está.</p></li>
-    <li><h3>Lo que no es tuyo</h3><p>Omite las apps de Apple, los archivos de otros usuarios, los enlaces y lo bloqueado. Los discos externos solo los lee.</p></li>
-    <li><h3>La red</h3><p>No se conecta a nada, no tiene telemetría y no deja servicios en segundo plano.</p></li>
-    <li><h3>Nombres en el historial</h3><p>Guarda fecha, recuento y tamaño de hasta 30 limpiezas, y puedes borrarlo. Solo los perfiles que tú crees recuerdan carpetas.</p></li>
-  </ul>
-</section>
-
-<section class="vid">
-  <h2>Mírala en acción</h2>
-  <p class="grande">Un minuto y medio de análisis rápido, desde el Resumen hasta la Papelera. Grabado con la versión 0.3.1.</p>
-  <video controls preload="none" playsinline width="1920" height="1080" poster="PouchBrisa-poster.jpg" aria-label="Vídeo de PouchBrisa"><source src="PouchBrisa-video.mp4" type="video/mp4">Tu navegador no reproduce vídeo. <a href="PouchBrisa-video.mp4">Descarga el vídeo</a>.</video>
-  <p><a href="PouchBrisa-reel.mp4">Ver la versión vertical</a></p>
-</section>
-
-<section class="cifras" id="cifras">
-  <h2>Busca entre 300.000 archivos en 61 ms</h2>
-  <table>
-    <thead><tr><th scope="col">Archivos</th><th scope="col">Buscar</th><th scope="col">Ordenar por nombre</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">10.000</th><td data-t="Buscar"><span style="--w:.011">2 ms</span></td><td data-t="Ordenar por nombre"><span style="--w:.011">2 ms</span></td></tr>
-      <tr><th scope="row">100.000</th><td data-t="Buscar"><span style="--w:.096">18 ms</span></td><td data-t="Ordenar por nombre"><span style="--w:.23">43 ms</span></td></tr>
-      <tr><th scope="row">300.000</th><td data-t="Buscar"><span style="--w:.326">61 ms</span></td><td data-t="Ordenar por nombre"><span style="--w:1">187 ms</span></td></tr>
-    </tbody>
-  </table>
-  <p>Versión 2.0. Mediana de tres repeticiones con archivos ficticios y otras apps abiertas. Depende del equipo. <a href="datos/rendimiento-2.0.csv">Datos en CSV</a> y <a href="informe.html#s4">método en el informe</a>.</p>
-</section>
-
-<section class="instala" id="instalar">
-  <h2>Instálala en tres pasos</h2>
-  <ol class="pasos">
-    <li><div class="papel" aria-hidden="true"><b>PouchBrisa-Mac.zip</b></div><div class="frente"><h3>Descarga y descomprime</h3><p>Haz doble clic en el ZIP. Necesitas macOS 14 o posterior, con chip de Apple o Intel.</p></div></li>
-    <li><div class="papel" aria-hidden="true"><img src="web/logo.svg" width="64" height="64" loading="lazy" alt=""><b>PouchBrisa</b></div><div class="frente"><h3>Muévela a Aplicaciones</h3><p>Ábrela desde ahí.</p></div></li>
-    <li><div class="papel" aria-hidden="true"><kbd>⌘</kbd><kbd>R</kbd></div><div class="frente"><h3>Analiza y revisa</h3><p>Pulsa ⌘R y marca solo lo que reconozcas. Usa tus apps un día antes de vaciar la Papelera.</p></div></li>
-  </ol>
-  <p class="aviso"><b>La app lleva firma local.</b> No tiene firma Developer ID ni notarización de Apple. Si macOS la bloquea, compílala con <code>bash build.sh</code> o mira cómo <a href="https://support.apple.com/es-es/guide/mac-help/mh40616/mac">abrir apps de desarrolladores no identificados</a>. No desactives Gatekeeper.</p>
-  <div class="enlaces"><a class="boton" href="https://github.com/AlessioGonzalez/PouchBrisa/releases/latest/download/PouchBrisa-Mac.zip">Descargar PouchBrisa 2.0</a><a href="https://github.com/AlessioGonzalez/PouchBrisa/blob/main/docs/instalacion.md">Guía de instalación</a><a href="https://github.com/AlessioGonzalez/PouchBrisa">Código en GitHub</a></div>
-</section>
-
-<section class="dudas">
-  <div class="dudas-cab"><h2>Preguntas</h2><img src="web/logo.svg" width="64" height="64" loading="lazy" alt="" aria-hidden="true"></div>
-  <div>
+    <div><dt>¿Cuánto pesan mis proyectos?</dt><dd>Encuentra <code>node_modules</code>, <code>target</code> y otras carpetas que se vuelven a generar. Si Git guarda algo dentro, no se tocan.</dd></div>
+    <div><dt>¿Cómo va mi Mac ahora?</dt><dd>Procesador, memoria, disco, red, batería y las apps que más consumen. Una nota de salud explica cada punto que resta.</dd></div>
+  </dl></div></section>
+<section class="claro" id="carpetas"><div class="caja"><h2>Mira en cuatro carpetas</h2>
+<p class="entrada">El análisis rápido busca archivos que llevan más de 30 días sin cambios. Puedes ajustarlo a 7, 14, 60 o 90.</p><table><thead><tr><th scope="col">Grupo</th><th scope="col">Dónde</th><th scope="col">Qué propone</th></tr></thead><tbody>
+    <tr><th scope="row">Cachés</th><td><code>~/Library/Caches</code></td><td>Deja fuera bases de datos, preferencias, bloqueos y llaveros.</td></tr>
+    <tr><th scope="row">Registros</th><td><code>~/Library/Logs</code></td><td>Archivos .log y .log.gz.</td></tr>
+    <tr><th scope="row">Diagnósticos</th><td><code>~/Library/Logs/DiagnosticReports</code></td><td>Informes de cierres y bloqueos de apps.</td></tr>
+    <tr><th scope="row">Instaladores</th><td><code>~/Downloads</code></td><td>Solo .dmg, .pkg, .iso y .xip. Viene desactivada, y macOS te pide permiso al activarla.</td></tr>
+  </tbody></table></div></section>
+<section class="papelera"><div class="caja"><div><h2>Nunca vacía la Papelera</h2>
+<p class="entrada">Nada viene marcado. Lo que marcas va a la Papelera y se queda ahí. El espacio se libera cuando la vacías tú en Finder.</p></div>
+<img src="web/pagina/brisa.webp" width="1300" height="1300" loading="lazy" alt="Módulo de aluminio negro con hojas archivadas; una sobresale con el borde turquesa"></div></section>
+<section class="grafito" id="limites"><div class="caja par"><h2>Lo que no toca</h2><dl>
+    <div><dt>Tu Papelera</dt><dd>Lo que mueves se queda ahí hasta que tú la vacíes en Finder.</dd></div>
+    <div><dt>Lo que no ves</dt><dd>Si una búsqueda oculta algo que habías marcado, el botón se bloquea hasta que revises toda la selección.</dd></div>
+    <div><dt>Un archivo que ha cambiado</dt><dd>Si el tamaño, la fecha o el propio archivo no coinciden, lo deja donde está.</dd></div>
+    <div><dt>Lo que no es tuyo</dt><dd>Omite las apps de Apple, los archivos de otros usuarios, los enlaces y lo bloqueado. Los discos externos solo los lee.</dd></div>
+    <div><dt>La red</dt><dd>No se conecta a nada, no tiene telemetría y no deja servicios en segundo plano.</dd></div>
+    <div><dt>Nombres en el historial</dt><dd>Guarda fecha, recuento y tamaño de hasta 30 limpiezas, y puedes borrarlo. Solo los perfiles que tú crees recuerdan carpetas.</dd></div>
+  </dl></div></section>
+<section id="cifras"><div class="caja par"><div><h2>Busca entre 300.000 archivos en 61 ms</h2>
+<p class="nota">Versión 2.0. Mediana de tres repeticiones con archivos ficticios y otras apps abiertas. Depende del equipo. <a href="datos/rendimiento-2.0.csv">Datos en CSV</a> y <a href="informe.html">método en el informe</a>.</p></div><table class="numeros"><thead><tr><th scope="col">Archivos</th><th scope="col">Buscar</th><th scope="col">Ordenar por nombre</th></tr></thead><tbody>
+    <tr><th scope="row">10.000</th><td data-c="Buscar">2 ms</td><td data-c="Ordenar">2 ms</td></tr>
+    <tr><th scope="row">100.000</th><td data-c="Buscar">18 ms</td><td data-c="Ordenar">43 ms</td></tr>
+    <tr><th scope="row">300.000</th><td data-c="Buscar">61 ms</td><td data-c="Ordenar">187 ms</td></tr>
+  </tbody></table></div></section>
+<section class="claro" id="instalar"><div class="caja par"><div><h2>Instálala en tres pasos</h2>
+<p class="entrada">Necesitas macOS 14 o posterior, con chip de Apple o Intel.</p>
+<p class="acciones"><a class="boton" href="https://github.com/AlessioGonzalez/PouchBrisa/releases/latest/download/PouchBrisa-Mac.zip">Descargar PouchBrisa 2.0</a></p><p class="nota"><strong>La app no lleva firma de Apple.</strong> Si macOS la bloquea, compílala con <code>bash build.sh</code> o mira cómo <a href="https://support.apple.com/es-es/guide/mac-help/mh40616/mac">abrir apps de desarrolladores no identificados</a>. No desactives Gatekeeper.</p></div>
+<div><ol>
+    <li><h3>Descarga y descomprime</h3><p>Haz doble clic en el ZIP.</p></li>
+    <li><h3>Muévela a Aplicaciones</h3><p>Ábrela desde ahí.</p></li>
+    <li><h3>Analiza y revisa</h3><p>Pulsa ⌘R y marca solo lo que reconozcas. Usa tus apps un día antes de vaciar la Papelera.</p></li>
+  </ol><p class="acciones"><a href="https://github.com/AlessioGonzalez/PouchBrisa/blob/main/docs/instalacion.md">Guía de instalación</a><a href="https://github.com/AlessioGonzalez/PouchBrisa">Código en GitHub</a></p></div></div></section>
+<section><div class="caja par"><h2>Antes de decidir</h2><div>
   <details><summary>¿Es seguro quitar cachés y registros?</summary><p>Que un archivo sea antiguo no prueba que sobre. Algunas apps guardan contenido sin conexión en su caché y otras lo volverán a descargar. Por eso revisas cada archivo.</p></details>
   <details><summary>¿Qué permisos pide?</summary><p>Los de las carpetas que elijas. Si macOS no deja desinstalar una app, actívala en Gestión de apps y, para sus contenedores, en Acceso total al disco. Los avisos son opcionales.</p></details>
   <details><summary>¿Cómo la desinstalo?</summary><p>Muévela a la Papelera. No instala nada más. El historial está en sus preferencias y puedes borrarlo antes desde la app.</p></details>
-  <details><summary>¿Qué falta por validar?</summary><p>VoiceOver, la Papelera real, un Mac con Intel y discos externos. El <a href="informe.html">informe técnico</a> describe la versión 0.3.</p></details>
-  </div>
-</section>
-<section class="familia" data-actual="brisa" aria-labelledby="familia-titulo">
-<h2 class="familia-titulo" id="familia-titulo"><span>Cuatro cartas,</span> <span>una casa</span></h2>
-<ul class="familia-mano">
-<li><a class="familia-carta" data-web="cerebro" href="https://alessiogonzalez.github.io/PouchCerebro/"><span class="familia-naipe"><svg viewBox="0 0 400 560" aria-hidden="true" focusable="false"><path d="M58 22h284a36 36 0 0 0 36 36v444a36 36 0 0 0-36 36H58a36 36 0 0 0-36-36V58a36 36 0 0 0 36-36z" stroke-width="1.6"/><path d="M172 232h56a10 10 0 0 1 10 10v104a18 18 0 0 1-18 18h-40a18 18 0 0 1-18-18V242a10 10 0 0 1 10-10z" stroke-width="4"/><path d="M177 232v-40a5 5 0 0 1 5-5h36a5 5 0 0 1 5 5v40" stroke-width="3.4"/><path d="M187 200h9v13h-9zM204 200h9v13h-9z" stroke-width="2"/><path d="M172 248h56M174 344h52" stroke-width="1.2"/><path d="M186 298a14 14 0 1 0 28 0a14 14 0 1 0 -28 0z" stroke-width="2"/><path d="M196 298a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z" stroke-width="4"/><path d="M64.9 338.3A148 52 -24.064227395494573 1 0 335.1 217.7A148 52 -24.064227395494573 1 0 64.9 338.3" stroke-width="1.8"/><path d="M77.9 190.8A150 46 35.523383298111035 1 0 322.1 365.2A150 46 35.523383298111035 1 0 77.9 190.8" stroke-width="1.4"/><path d="M82.6 266.2A118 40 5.729577951308232 1 0 317.4 289.8A118 40 5.729577951308232 1 0 82.6 266.2" stroke-width="1"/><path d="M328 222a8 8 0 1 0 16 0a8 8 0 1 0 -16 0z" stroke-width="3"/><path d="M67 214a5 5 0 1 0 10 0a5 5 0 1 0 -10 0z" stroke-width="3"/><path d="M314 372a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z" stroke-width="3"/><path d="M83 352a9 9 0 1 0 18 0a9 9 0 1 0 -18 0z" stroke-width="2.4"/><path d="M96 132q1.68 12.32 14 14q-12.32 1.68 -14 14q-1.68 -12.32 -14 -14q12.32 -1.68 14 -14zM312 131q1.08 7.92 9 9q-7.92 1.08 -9 9q-1.08 -7.92 -9 -9q7.92 -1.08 9 -9zM130 422q0.96 7.04 8 8q-7.04 0.96 -8 8q-0.96 -7.04 -8 -8q7.04 -0.96 8 -8zM282 407q1.56 11.44 13 13q-11.44 1.56 -13 13q-1.56 -11.44 -13 -13q11.44 -1.56 13 -13zM56 290q0.72 5.28 6 6q-5.28 0.72 -6 6q-0.72 -5.28 -6 -6q5.28 -0.72 6 -6z" stroke-width="1.8"/><path d="M96 146L150 128L232 140L312 140M130 430L204 452L282 420" stroke-width="0.9"/><text transform="translate(55 56) rotate(90)">Cerebro</text><text transform="translate(345 504) rotate(-90)">Cerebro</text></svg></span><span class="familia-nombre">PouchCerebro</span> <span class="familia-frase">Tu Obsidian en un USB, con las notas como universo 3D.</span></a></li>
-<li><a class="familia-carta" data-web="kit" href="https://alessiogonzalez.github.io/PouchKit/"><span class="familia-naipe"><svg viewBox="0 0 400 560" aria-hidden="true" focusable="false"><path d="M58 22h284a36 36 0 0 0 36 36v444a36 36 0 0 0-36 36H58a36 36 0 0 0-36-36V58a36 36 0 0 0 36-36z" stroke-width="1.6"/><path d="M88 300a112 46 0 1 0 224 0a112 46 0 1 0 -224 0z" stroke-width="3.4"/><path d="M88 300v34c0 25 50 46 112 46s112-21 112-46v-34" stroke-width="3.4"/><path d="M122 270a78 32 0 1 0 156 0a78 32 0 1 0 -156 0z" stroke-width="3.4"/><path d="M122 270v24c0 18 35 32 78 32s78-14 78-32v-24" stroke-width="2.4"/><path d="M146 266a54 21 0 1 0 108 0a54 21 0 1 0 -108 0z" stroke-width="1.4"/><path d="M96 318v26M112 330v30M132 340v30M156 347v30M244 347v30M268 340v30M288 330v30M304 318v26" stroke-width="1"/><path d="M105.2 247.0L51.8 238.5M109.1 231.0L78.5 220.5M115.8 215.9L68.4 190.0M124.9 202.2L99.6 182.0M136.2 190.2L100.4 149.9M149.5 180.4L132.4 152.8M164.2 172.9L144.0 122.8M179.9 168.1L173.1 136.4M196.3 166.1L194.2 112.1M212.7 166.8L217.0 134.7M228.8 170.4L245.0 118.9M244.1 176.7L258.9 147.9M258.0 185.5L290.6 142.5M270.2 196.5L293.9 174.5M280.4 209.5L325.6 180.0M288.2 224.0L317.9 211.2M293.4 239.7L345.9 227.1" stroke-width="2.2"/><path d="M180 254l40 24M220 254l-40 24" stroke-width="5"/><path d="M88 420h224M118 434h164M150 448h100" stroke-width="1.2"/><text transform="translate(55 56) rotate(90)">Kit</text><text transform="translate(345 504) rotate(-90)">Kit</text></svg></span><span class="familia-nombre">PouchKit</span> <span class="familia-frase">Un clic en el botón rojo sale de toda la app.</span></a></li>
-<li><a class="familia-carta" data-web="brisa" href="https://alessiogonzalez.github.io/PouchBrisa/"><span class="familia-naipe"><svg viewBox="0 0 400 560" aria-hidden="true" focusable="false"><path d="M58 22h284a36 36 0 0 0 36 36v444a36 36 0 0 0-36 36H58a36 36 0 0 0-36-36V58a36 36 0 0 0 36-36z" stroke-width="1.6"/><path d="M70 232h170c34 0 46-22 40-40-7-22-42-24-50-2-4 12 6 22 17 18" stroke-width="4"/><path d="M84 250h178c46 0 70 24 62 52-9 30-52 30-60 4-5-17 10-30 24-23" stroke-width="4"/><path d="M70 268h120c28 0 40 20 32 36-9 17-34 13-34-4" stroke-width="3"/><path d="M92 214h112M104 196h70M96 286h66M110 304h48M76 322h98c24 0 36 14 32 30-6 20-34 20-36 0" stroke-width="1.8"/><path d="M150 392c20-30 60-6 100-28l-8 26 22 10c-42 22-78-6-106 20z" stroke-width="3"/><path d="M164 396c18-14 48 0 74-14M172 408c20-10 44 2 68-6" stroke-width="1.1"/><path d="M122 150q10 6 8 20q-12-8-8-20zM296 356q14 0 20 12q-16 4-20-12zM298 142q4 12-6 20q-6-12 6-20z" stroke-width="2"/><text transform="translate(55 56) rotate(90)">Brisa</text><text transform="translate(345 504) rotate(-90)">Brisa</text></svg></span><span class="familia-nombre">PouchBrisa</span> <span class="familia-frase">Limpia tu Mac, solo lo que tú marques.</span></a></li>
-<li><a class="familia-carta" data-web="voz" href="https://alessiogonzalez.github.io/pouchvoice/"><span class="familia-naipe"><svg viewBox="0 0 400 560" aria-hidden="true" focusable="false"><path d="M58 22h284a36 36 0 0 0 36 36v444a36 36 0 0 0-36 36H58a36 36 0 0 0-36-36V58a36 36 0 0 0 36-36z" stroke-width="1.6"/><path d="M144 280a56 56 0 1 0 112 0a56 56 0 1 0 -112 0z" stroke-width="3.4"/><path d="M154 280a46 46 0 1 0 92 0a46 46 0 1 0 -92 0z" stroke-width="1"/><path d="M186 262v36M200 248v64M214 264v32" stroke-width="6"/><path d="M270.0 280.0L318.0 280.0M269.7 286.1L298.4 288.6M268.9 292.2L316.2 300.5M267.6 298.1L295.4 305.6M265.8 303.9L310.9 320.4M263.4 309.6L289.5 321.8M260.6 315.0L302.2 339.0M257.3 320.2L280.9 336.7M253.6 325.0L290.4 355.8M249.5 329.5L269.9 349.9M245.0 333.6L275.8 370.4M240.2 337.3L256.7 360.9M235.0 340.6L259.0 382.2M229.6 343.4L241.8 369.5M223.9 345.8L240.4 390.9M218.1 347.6L225.6 375.4M212.2 348.9L220.5 396.2M206.1 349.7L208.6 378.4M200.0 350.0L200.0 398.0M193.9 349.7L191.4 378.4M187.8 348.9L179.5 396.2M181.9 347.6L174.4 375.4M176.1 345.8L159.6 390.9M170.4 343.4L158.2 369.5M165.0 340.6L141.0 382.2M159.8 337.3L143.3 360.9M155.0 333.6L124.2 370.4M150.5 329.5L130.1 349.9M146.4 325.0L109.6 355.8M142.7 320.2L119.1 336.7M139.4 315.0L97.8 339.0M136.6 309.6L110.5 321.8M134.2 303.9L89.1 320.4M132.4 298.1L104.6 305.6M131.1 292.2L83.8 300.5M130.3 286.1L101.6 288.6M130.0 280.0L82.0 280.0M130.3 273.9L101.6 271.4M131.1 267.8L83.8 259.5M132.4 261.9L104.6 254.4M134.2 256.1L89.1 239.6M136.6 250.4L110.5 238.2M139.4 245.0L97.8 221.0M142.7 239.8L119.1 223.3M146.4 235.0L109.6 204.2M150.5 230.5L130.1 210.1M155.0 226.4L124.2 189.6M159.8 222.7L143.3 199.1M165.0 219.4L141.0 177.8M170.4 216.6L158.2 190.5M176.1 214.2L159.6 169.1M181.9 212.4L174.4 184.6M187.8 211.1L179.5 163.8M193.9 210.3L191.4 181.6M200.0 210.0L200.0 162.0M206.1 210.3L208.6 181.6M212.2 211.1L220.5 163.8M218.1 212.4L225.6 184.6M223.9 214.2L240.4 169.1M229.6 216.6L241.8 190.5M235.0 219.4L259.0 177.8M240.2 222.7L256.7 199.1M245.0 226.4L275.8 189.6M249.5 230.5L269.9 210.1M253.6 235.0L290.4 204.2M257.3 239.8L280.9 223.3M260.6 245.0L302.2 221.0M263.4 250.4L289.5 238.2M265.8 256.1L310.9 239.6M267.6 261.9L295.4 254.4M268.9 267.8L316.2 259.5M269.7 273.9L298.4 271.4" stroke-width="1.8"/><path d="M70 280a130 130 0 1 0 260 0a130 130 0 1 0 -260 0z" stroke-width="1.2"/><path d="M60 280a140 140 0 1 0 280 0a140 140 0 1 0 -280 0z" stroke-width="3"/><path d="M60 280c8-40 8-40 16 0s8 40 16 0M308 280c8-40 8-40 16 0s8 40 16 0" stroke-width="2.4"/><path d="M110 440q22-18 45 0t45 0t45 0t45 0" stroke-width="2"/><path d="M130 456q17-12 35 0t35 0t35 0t35 0" stroke-width="1"/><text transform="translate(55 56) rotate(90)">Voz</text><text transform="translate(345 504) rotate(-90)">Voz</text></svg></span><span class="familia-nombre">PouchVoice</span> <span class="familia-frase">Estudio de voz local para tu Mac.</span></a></li>
-</ul>
-<p class="familia-aqui" aria-hidden="true">Estás aquí</p>
-<p class="familia-pie" aria-hidden="true" data-base="Pulsa una carta para abrir su web.">Pulsa una carta para abrir su web.</p>
-</section>
-
+  <details><summary>¿Qué falta por validar?</summary><p>VoiceOver, el teclado, la Papelera real, un Mac con Intel y discos externos. El <a href="informe.html">informe técnico</a> describe la versión 0.3.</p></details>
+  </div></div></section>
+<section class="as" aria-labelledby="t-as"><div class="caja"><div><h2 id="t-as">El as de tréboles</h2><p class="entrada">Kibi, el hámster de Pouch, lleva unas hojas archivadas. La turquesa es la que has marcado.</p><button class="girar" type="button" hidden>Girar la carta</button></div>
+<div class="carta"><img src="web/pagina/as-brisa.webp" width="960" height="1200" loading="lazy" alt="Carta de aluminio negro: el as de tréboles tiene la cara de Kibi y cinco hojas archivadas, una de ellas turquesa"><video data-src="web/pagina/as-brisa.mp4" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div></div></section>
 </main>
-
-<footer>
-  <p>PouchBrisa tiene licencia MIT. Proyecto independiente de Apple.</p>
-  <nav aria-label="Pie"><a href="informe.html">Informe técnico</a><a href="https://alessiogonzalez.github.io/PouchKit/">PouchKit</a><a href="https://alessiogonzalez.github.io/pouchvoice/">PouchVoice</a><a href="https://alessiogonzalez.github.io/PouchCerebro/">PouchCerebro</a><a href="https://alessiogonzalez.github.io/Portfolio/">Alessio Gonzalez</a></nav>
-</footer>
-<script src="web/brisa.js" defer></script>
-<script type="module" src="web/escena.js"></script>
-<script type="module" src="web/familia.js"></script>
-</body>
+<footer class="pie"><p>Licencia MIT. Proyecto independiente de Apple.</p><nav aria-label="Familia Pouch"><a href="https://alessiogonzalez.github.io/PouchCerebro/">PouchCerebro</a><a href="https://alessiogonzalez.github.io/pouchvoice/">PouchVoice</a><a href="https://alessiogonzalez.github.io/PouchKit/">PouchKit</a><a href="https://github.com/AlessioGonzalez">GitHub</a></nav></footer>
+<script src="web/pagina/as.js" defer></script></body>
 </html>
