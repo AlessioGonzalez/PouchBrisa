@@ -2,7 +2,7 @@ import SwiftUI
 import PouchBrisaCore
 
 enum Page: Hashable {
-    case overview, files(FileGroup?), history
+    case overview, files(FileGroup?), history, explore(Area), tool(Tool)
 }
 
 extension FileGroup {
@@ -20,7 +20,7 @@ extension FileGroup {
         case .cache: "Archivos temporales de tus apps"
         case .logs: "Registros de actividad .log y .log.gz"
         case .reports: "Informes de errores y bloqueos"
-        case .installers: "Archivos .dmg y .pkg en Descargas"
+        case .installers: "Imágenes de disco y paquetes en Descargas"
         }
     }
 
@@ -79,6 +79,8 @@ struct Entry: Codable, Identifiable {
     let count: Int
     let bytes: Int64
     let skipped: Int
+    /// Apps y carpetas completas, no archivos sueltos.
+    var whole: Bool?
 }
 
 struct Stats {
@@ -89,6 +91,26 @@ struct Stats {
 @MainActor
 final class Model: ObservableObject {
     @Published var page = Page.overview
+    @Published var scope = Scope()
+    @Published var catalog: Catalog?
+    @Published var plan = Plan()
+    @Published var profiles: [Profile] = []
+    @Published var filters = LibraryFilters()
+    @Published var previous: [String:Int64]?
+    @Published var lastMove: MoveSummary?
+    @Published var paused = false
+    @Published var incomplete = [String]()
+    @Published var tools = [Tool: ToolState]()
+    /// App abierta para desinstalar, con sus datos.
+    @Published var removal: ToolState?
+    @Published var projectRoots = [URL]()
+    var movingItems = false
+    /// Vacío en el uso normal: el motor revisa las dos carpetas de aplicaciones.
+    let appFolders: [URL]
+    var gate = ScanGate()
+    var libraryJob: Task<Catalog,Error>?
+    var moveJob: Task<MoveSummary,Never>?
+    var home: URL { URL(fileURLWithPath: homePath) }
     @Published var options = ScanOptions()
     @Published var settings = false
     @Published var confirmation = false
@@ -103,9 +125,9 @@ final class Model: ObservableObject {
     @Published private(set) var visible = [Candidate]()
     @Published private(set) var visibleSelected = 0
     @Published private(set) var selected = Set<String>()
-    @Published private(set) var history = [Entry]()
-    @Published private(set) var status: String?
-    @Published private(set) var lastScan: Date?
+    @Published var history = [Entry]()
+    @Published var status: String?
+    @Published var lastScan: Date?
     @Published private(set) var selectionSize: Int64 = 0
     @Published private(set) var total: Int64 = 0
     @Published private(set) var stats = [FileGroup: Stats]()
@@ -113,7 +135,7 @@ final class Model: ObservableObject {
     private var scanTask: Task<Inventory, Error>?
     private var trashTask: Task<Receipt, Never>?
     var busy: Bool { status != nil }
-    var moving: Bool { trashTask != nil }
+    var moving: Bool { trashTask != nil || moveJob != nil || movingItems }
     /// Tamaño del archivo más grande (la lista llega ordenada por tamaño). Escala las barras de la tabla.
     var largestFile: Int64 { files.first?.bytes ?? 1 }
     var onFiles: Bool { if case .files = page { true } else { false } }
@@ -127,8 +149,18 @@ final class Model: ObservableObject {
         let base = home ?? FileManager.default.homeDirectoryForCurrentUser
         cleaner = home.map { Cleaner(home: $0) } ?? Cleaner()
         homePath = base.standardizedFileURL.resolvingSymlinksInPath().path
+        appFolders = home.map { [$0.appendingPathComponent("Applications", isDirectory: true)] } ?? []
+        projectRoots = Self.startingRoots(defaults, home: URL(fileURLWithPath: homePath, isDirectory: true))
         if let values = defaults.stringArray(forKey: "categories") {
             options.categories = Set(values.compactMap(FileGroup.init(rawValue:)))
+        }
+        if let data = defaults.data(forKey: "profiles") {
+            profiles = (try? JSONDecoder().decode([Profile].self, from: data)) ?? []
+        }
+        if let notice = defaults.string(forKey: "interrupted") {
+            messageTitle = "Último traslado interrumpido"
+            message = notice
+            defaults.removeObject(forKey: "interrupted")
         }
         let days = defaults.integer(forKey: "days")
         if [7,14,30,60,90].contains(days) { options.days = days }
@@ -176,7 +208,7 @@ final class Model: ObservableObject {
 
     /// Replaces the results. `keeping` preserves the selection of files that are still listed,
     /// such as those left unprocessed after a cancelled move.
-    private func load(_ items: [Candidate], keeping: Set<String> = []) {
+    func load(_ items: [Candidate], keeping: Set<String> = []) {
         files = items
         var ids = Set<String>()
         var bytes: Int64 = 0
@@ -214,18 +246,18 @@ final class Model: ObservableObject {
 
     func scan() {
         guard !busy else { return }
+        guard catalog == nil else { navigate(.explore(.scope)); messageTitle = "Hay una revisión abierta"; message = "Cierra el inventario antes de pasar al análisis rápido."; return }
         status = "Preparando el análisis…"
         navigate(.overview)
         let options = self.options
+        let excluded = scope.excluded + scope.protected
         let cleaner = self.cleaner
-        let job = Task.detached(priority: .userInitiated) { [weak self] in
-            try cleaner.scan(options) { [weak self] category in
-                Task { @MainActor in
-                    guard let self, self.scanTask != nil else { return }
-                    self.status = "Analizando " + category.title.lowercased() + "…"
-                }
-            }
+        gate = ScanGate()
+        let gate = self.gate
+        let job = Task.detached(priority: .userInitiated) {
+            try cleaner.scan(options, excluded:excluded, gate:gate)
         }
+        observe(gate)
         scanTask = job
         Task {
             defer { scanTask = nil; status = nil }
@@ -235,6 +267,7 @@ final class Model: ObservableObject {
                 // A path can now hold a different file, so marks never carry over to a new scan.
                 let removed = selected.count
                 load(report.files)
+                incomplete = report.incomplete.map(\.title).sorted()
                 inaccessible = report.inaccessible
                 lastScan = Date()
                 if removed > 0 {
@@ -252,10 +285,20 @@ final class Model: ObservableObject {
         }
     }
 
-    func cancel() { scanTask?.cancel(); trashTask?.cancel() }
+    func observe(_ current: ScanGate, count: Int? = nil) {
+        Task { [weak self] in
+            while self?.gate === current && self?.busy == true {
+                if let count { self?.status = "Comprobando y trasladando \(current.seen) de \(count)…" }
+                else { self?.status = "Analizando… \(countLabel(current.seen))" }
+                do { try await Task.sleep(for:.milliseconds(180)) } catch { return }
+            }
+        }
+    }
+
+    func cancel() { gate.cancel(); scanTask?.cancel(); trashTask?.cancel(); libraryJob?.cancel(); moveJob?.cancel() }
 
     func moveSelection() {
-        guard !busy && !selected.isEmpty else { return }
+        guard !busy && catalog == nil && !selected.isEmpty else { return }
         guard hiddenSelection == 0 else {
             messageTitle = "Selección cambiada"
             message = "La selección cambió. Revisa toda la selección y vuelve a intentarlo."
@@ -266,25 +309,19 @@ final class Model: ObservableObject {
         let cleaner = self.cleaner
         status = "Enviando a la Papelera…"
         AccessibilityNotification.Announcement("Enviando \(countLabel(count)) a la Papelera.").post()
-        let job = Task.detached(priority: .userInitiated) { [weak self] in
-            cleaner.trash(items) { [weak self] index in
-                Task { @MainActor in
-                    guard let self, self.trashTask != nil else { return }
-                    self.status = "Enviando \(index) de \(count)…"
-                }
-            }
-        }
+        gate = ScanGate()
+        let gate = self.gate
+        let job = Task.detached(priority: .userInitiated) { cleaner.trash(items, gate:gate) }
+        observe(gate, count:count)
         trashTask = job
         Task {
             let receipt = await job.value
             let moved = receipt.moved.count
             let pending = count - moved - receipt.changed - receipt.failed
                 - receipt.misplaced.count - receipt.unverified
-            load(files.filter { !receipt.moved.contains($0.id) }, keeping: selected.subtracting(receipt.moved))
+            load(files.filter { !receipt.moved.contains($0.id) }, keeping: selected.subtracting(receipt.attempted))
             if moved > 0 {
-                history.insert(Entry(count: moved, bytes: receipt.bytes, skipped: count - moved), at: 0)
-                history = Array(history.prefix(30))
-                defaults.set(try? JSONEncoder().encode(history), forKey: "history")
+                record(Entry(count: moved, bytes: receipt.bytes, skipped: count - moved))
             }
             trashTask = nil
             status = nil
@@ -307,7 +344,9 @@ final class Model: ObservableObject {
             if moved > 0 {
                 lines.append("El espacio se libera cuando vacíes la Papelera. Puedes recuperar\(moved == 1 ? "lo" : "los") desde la Papelera de Finder mientras no la vacíes.")
             }
-            if !quitting {
+            if quitting {
+                defaults.set("En la Papelera: \(moved). Pendientes o incidencias: \(count - moved). Revisa Finder y vuelve a analizar.", forKey: "interrupted")
+            } else {
                 messageTitle = "Traslado terminado"
                 message = lines.joined(separator: "\n\n")
             }
@@ -316,9 +355,19 @@ final class Model: ObservableObject {
 
     /// Carpeta del archivo con la carpeta personal abreviada como «~».
     func folder(of item: Candidate) -> String {
-        let path = item.url.deletingLastPathComponent().path
+        displayFolder(item.url.deletingLastPathComponent())
+    }
+
+    func displayFolder(_ folder: URL) -> String {
+        let path = folder.path
         if path == homePath { return "~" }
         return path.hasPrefix(homePath + "/") ? "~" + path.dropFirst(homePath.count) : path
+    }
+
+    func record(_ entry: Entry) {
+        history.insert(entry, at: 0)
+        history = Array(history.prefix(30))
+        defaults.set(try? JSONEncoder().encode(history), forKey: "history")
     }
 
     func clearHistory() { history = []; defaults.removeObject(forKey: "history") }

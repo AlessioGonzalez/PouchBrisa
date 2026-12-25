@@ -423,7 +423,7 @@ struct HistoryView: View {
                                     .accessibilityHidden(true)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(event.date.formatted(date: .abbreviated, time: .shortened)).font(.headline)
-                                    Text(countLabel(event.count) + " en la Papelera" +
+                                    Text((event.whole == true ? itemLabel(event.count) : countLabel(event.count)) + " en la Papelera" +
                                          (event.skipped > 0 ? " · " + skippedLabel(event.skipped) : ""))
                                         .font(.callout).foregroundStyle(.primary)
                                 }
@@ -501,7 +501,7 @@ struct ScanSettings: View {
                         }
                     }
                 }
-                Text("Instaladores solo incluye los .dmg y .pkg del primer nivel de Descargas. macOS puede pedirte permiso para acceder a la carpeta.")
+                Text("Instaladores solo incluye los .dmg, .pkg, .iso y .xip del primer nivel de Descargas. macOS puede pedirte permiso para acceder a la carpeta.")
                     .font(.callout).foregroundStyle(.secondary)
             }
             Section {

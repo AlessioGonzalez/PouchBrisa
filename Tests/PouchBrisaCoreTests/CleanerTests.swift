@@ -262,4 +262,22 @@ final class CleanerTests: XCTestCase {
         XCTAssertEqual(FileFilter(order: .name).apply(to: files, selected: []).map { $0.url.lastPathComponent },
                        ["Álbum.bin", "beta.bin", "log2.bin", "log10.bin"])
     }
+
+    func testNameOrderBreaksTiesByPathAndSurvivesFiltering() throws {
+        for path in ["b/igual.bin", "a/igual.bin", "a/cache10.bin", "b/cache2.bin", "c/Igual.bin"] {
+            try fixture("Library/Caches/" + path)
+        }
+        let files = try cleaner.scan(.init(), now: now).files
+        func paths(_ order: PouchBrisaCore.SortOrder, _ list: [Candidate]) -> [String] {
+            FileFilter(order: order).apply(to: list, selected: []).map {
+                $0.url.pathComponents.suffix(2).joined(separator: "/")
+            }
+        }
+        let expected = ["b/cache2.bin", "a/cache10.bin", "a/igual.bin", "b/igual.bin", "c/Igual.bin"]
+        XCTAssertEqual(paths(.name, files), expected)
+        XCTAssertEqual(paths(.nameDescending, files), expected.reversed())
+        // The list keeps its order after some files leave it.
+        XCTAssertEqual(paths(.name, files.filter { !$0.id.hasSuffix("a/igual.bin") }),
+                       expected.filter { $0 != "a/igual.bin" })
+    }
 }

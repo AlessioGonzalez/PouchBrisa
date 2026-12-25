@@ -84,17 +84,25 @@
   // Sin WebGL no hay escena: se quita el hueco que la espera en el móvil.
   if (!document.createElement('canvas').getContext('webgl2')) document.querySelector('.portada').dataset.sin3d = '';
 
-  const v = {vista: 'resumen', tema: 'claro'};
-  const ALT = {resumen: 'Resumen de PouchBrisa con el espacio estimado y las cuatro categorías', archivos: 'Lista de archivos de PouchBrisa con cuatro archivos marcados'};
-  document.querySelectorAll('[data-k]').forEach(g => { g.onclick = e => {
-    const b = e.target.closest('button'); if (!b) return;
-    v[g.dataset.k] = b.dataset.v;
-    g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
-    $('captura').src = `PouchBrisa${v.vista === 'archivos' ? '-archivos' : ''}${v.tema === 'oscuro' ? '-oscuro' : ''}.webp`;
-    $('reflejo').src = $('captura').src;
-    $('mesa').classList.toggle('noche', v.tema === 'oscuro'); $('mesa').classList.toggle('cerca', v.vista === 'archivos');
-    $('captura-movil').srcset = `web/movil-${v.vista}-${v.tema}.webp`;
+  // Cada pregunta enseña su vista. El tema se conserva al cambiar de pregunta.
+  const v = {vista: 'resumen', tema: 'claro'}, preguntas = $('preguntas'), filas = [...preguntas.children], vistas = preguntas.dataset.vistas.split(' ');
+  const ALT = {resumen: 'Resumen con el espacio estimado y las cuatro categorías', duplicados: 'Grupos de copias con una conservada en cada uno', apps: 'Una app y sus datos, con los personales sin marcar', proyectos: 'Carpetas de proyectos que se pueden volver a generar', estado: 'Nota de salud y medidas del Mac'};
+  const pinta = () => {
+    const nombre = `${v.vista}-${v.tema}.webp`;
+    $('captura').src = $('reflejo').src = 'web/vista-' + nombre; $('captura-movil').srcset = 'web/movil-' + nombre;
     $('captura').alt = `${ALT[v.vista]}, en modo ${v.tema}, con datos ficticios`;
+    $('mesa').classList.toggle('noche', v.tema === 'oscuro'); $('mesa').classList.toggle('cerca', v.vista !== 'resumen');
+    filas.forEach((f, i) => { const ya = vistas[i] === v.vista; f.classList.toggle('ya', ya); f.querySelector('button').setAttribute('aria-expanded', ya); });
+  };
+  filas.forEach((f, i) => {
+    const dt = f.firstElementChild, dd = f.lastElementChild, b = document.createElement('button');
+    b.type = 'button'; b.textContent = dt.textContent; dd.id = 'respuesta-' + vistas[i]; b.setAttribute('aria-controls', dd.id);
+    b.onclick = () => { v.vista = vistas[i]; pinta(); }; dt.replaceChildren(b);
+  });
+  preguntas.classList.add('una'); pinta();
+  document.querySelectorAll('[data-k=tema]').forEach(g => { g.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    v.tema = b.dataset.v; g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); pinta();
   }; });
 })();
 

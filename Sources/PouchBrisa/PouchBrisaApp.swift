@@ -66,7 +66,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let alert = NSAlert()
         alert.messageText = "¿Salir de PouchBrisa?"
         alert.informativeText = model.moving
-            ? "Hay un traslado en curso. Si sales, se detiene. Los archivos que ya se han movido siguen en la Papelera y puedes recuperarlos desde Finder."
+            ? "Hay un traslado en curso. Si sales, se detiene. Lo que ya se ha movido sigue en la Papelera y puedes recuperarlo desde Finder."
             : "Hay un análisis en curso. Si sales, se detiene. No se ha movido ningún archivo."
         alert.addButton(withTitle: "Seguir aquí")
         alert.addButton(withTitle: "Salir")
@@ -87,7 +87,7 @@ struct CleanCommands: Commands {
     @ObservedObject var model: Model
     var body: some Commands {
         CommandMenu("Limpieza") {
-            Button("Analizar el Mac") { model.scan() }
+            Button("Analizar") { if case .explore = model.page { model.analyze() } else { model.scan() } }
                 .keyboardShortcut("r")
                 .disabled(model.busy)
             Button("Cancelar operación") { model.cancel() }
@@ -121,6 +121,8 @@ struct RootView: View {
                 .navigationSplitViewColumnWidth(min: 180, ideal: 210, max: 240)
         } detail: {
             switch model.page {
+            case .explore(let area): Explorer(model: model, area: area).id(area)
+            case .tool(let tool): ToolPage(model: model, tool: tool).id(tool)
             case .overview: Overview(model: model)
             case .files(let group): Review(model: model, group: group)
             case .history: HistoryView(model: model)

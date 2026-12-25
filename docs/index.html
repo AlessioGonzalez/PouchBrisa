@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PouchBrisa: limpia tu Mac, solo lo que tú marques</title>
-<meta name="description" content="PouchBrisa encuentra cachés, registros e instaladores antiguos. Tú eliges cuáles van a la Papelera. No se conecta a internet. Código abierto.">
+<meta name="description" content="PouchBrisa encuentra duplicados, restos de apps, cachés e instaladores antiguos. Tú eliges qué va a la Papelera. No se conecta a internet. Código abierto.">
 <meta name="theme-color" content="#08090b">
 <link rel="canonical" href="https://alessiogonzalez.github.io/PouchBrisa/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_ES">
 <meta property="og:title" content="PouchBrisa: limpia tu Mac, solo lo que tú marques">
-<meta property="og:description" content="PouchBrisa encuentra cachés, registros e instaladores antiguos. Tú eliges cuáles van a la Papelera. No se conecta a internet. Código abierto.">
+<meta property="og:description" content="PouchBrisa encuentra duplicados, restos de apps, cachés e instaladores antiguos. Tú eliges qué va a la Papelera. No se conecta a internet. Código abierto.">
 <meta property="og:url" content="https://alessiogonzalez.github.io/PouchBrisa/">
 <meta property="og:image" content="https://alessiogonzalez.github.io/PouchBrisa/web/pagina/compartir.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Hojas archivadas en un módulo de aluminio negro; una lleva el borde turquesa">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"PouchBrisa","applicationCategory":"UtilitiesApplication","operatingSystem":"macOS 14","softwareVersion":"0.3.1","description":"Limpieza de cachés y archivos antiguos para Mac: revisas y marcas antes de mandar nada a la Papelera.","license":"https://opensource.org/license/mit","url":"https://alessiogonzalez.github.io/PouchBrisa/","downloadUrl":"https://github.com/AlessioGonzalez/PouchBrisa/releases/latest/download/PouchBrisa-Mac.zip","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"author":{"@type":"Person","name":"Alessio Gonzalez"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"PouchBrisa","applicationCategory":"UtilitiesApplication","operatingSystem":"macOS 14","softwareVersion":"2.0.0","description":"Duplicados, restos de apps, cachés y archivos antiguos para Mac: revisas y marcas antes de mandar nada a la Papelera.","license":"https://opensource.org/license/mit","url":"https://alessiogonzalez.github.io/PouchBrisa/","downloadUrl":"https://github.com/AlessioGonzalez/PouchBrisa/releases/latest/download/PouchBrisa-Mac.zip","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"author":{"@type":"Person","name":"Alessio Gonzalez"}}</script>
 <link rel="icon" href="web/pagina/pouch-icono.svg">
 <link rel="stylesheet" href="web/pagina/pagina.css">
 <noscript><style>.muestra,.copia,.universo{display:none!important}</style></noscript>
@@ -24,20 +24,27 @@
 <body data-producto="brisa">
 <a class="saltar" href="#contenido">Saltar al contenido</a>
 <header class="cab"><a class="marca" href="./"><img src="web/pagina/pouch-blanco.svg" alt="" width="32" height="32">PouchBrisa</a>
-<nav aria-label="Principal"><a href="#video">Vídeo</a><a href="#carpetas">Qué mira</a><a href="#limites">Qué no toca</a><a href="#cifras">Cifras</a><a class="fijo" href="#instalar">Instalar</a></nav></header>
+<nav aria-label="Principal"><a href="#video">Vídeo</a><a href="#preguntas">Qué responde</a><a href="#carpetas">Qué mira</a><a href="#limites">Qué no toca</a><a href="#cifras">Cifras</a><a class="fijo" href="#instalar">Instalar</a></nav></header>
 <main id="contenido">
 <div class="hero" style="--pos:92%"><picture><img src="web/pagina/brisa-hero.webp" alt="Hojas de papel archivadas de canto en aluminio negro; una sobresale con el borde turquesa" width="2000" height="1250" fetchpriority="high"></picture>
-<div class="titular"><h1>Limpia tu Mac. Solo lo que tú marques.</h1><p class="entrada">PouchBrisa encuentra cachés, registros e instaladores antiguos. Tú decides cuáles van a la Papelera.</p><p class="acciones"><a class="boton" href="#instalar">Instalar PouchBrisa</a><a href="informe.html">Leer el informe técnico</a></p></div></div>
-<section class="pase" id="video" aria-labelledby="t-video"><div class="caja"><div><h2 id="t-video">PouchBrisa, en 36 segundos</h2><p class="entrada">Sin voz. Los textos se leen en pantalla y la música es opcional.</p></div>
+<div class="titular"><h1>Limpia tu Mac. Solo lo que tú marques.</h1><p class="entrada">PouchBrisa encuentra duplicados, restos de apps, cachés e instaladores antiguos. Tú decides qué va a la Papelera.</p><p class="acciones"><a class="boton" href="#instalar">Instalar PouchBrisa</a><a href="informe.html">Leer el informe técnico</a></p></div></div>
+<section class="pase" id="video" aria-labelledby="t-video"><div class="caja"><div><h2 id="t-video">PouchBrisa, en 36 segundos</h2><p class="entrada">Sin voz. Los textos se leen en pantalla y la música es opcional. Muestra el análisis rápido de la versión 0.3.1.</p></div>
 <video controls playsinline preload="none" width="1920" height="1080" poster="web/pagina/brisa-video.webp" aria-label="Vídeo explicativo de PouchBrisa, sin voz"><source src="web/pagina/brisa-video.mp4" type="video/mp4"></video>
 <details><summary>Leer el vídeo</summary><ol><li>PouchBrisa limpia tu Mac y solo toca lo que tú marcas.</li><li>Busca en cuatro sitios archivos que llevan más de 30 días sin cambios.</li><li>Muestra cada archivo con su carpeta y su tamaño, para que decidas tú.</li><li>Nada viene marcado. Lo que tú marcas va a la Papelera.</li><li>Nunca vacía la Papelera. El espacio se libera cuando la vacías tú.</li><li>Busca un nombre entre 300.000 archivos en 39 milésimas de segundo.</li></ol></details></div></section>
 <figure class="app"><picture><source media="(max-width:800px)" srcset="web/pagina/movil-archivos-oscuro.webp" width="760" height="760"><img src="web/pagina/PouchBrisa-archivos-oscuro.webp" width="1600" height="1088" fetchpriority="high" alt="Lista de archivos de PouchBrisa en modo oscuro, con casillas para marcar, carpeta y tamaño"></picture><figcaption class="nota">Captura real de la app con datos ficticios.</figcaption></figure>
+<section class="grafito" id="preguntas"><div class="caja par"><h2>Pregúntale a tu Mac</h2><dl>
+    <div><dt>¿Qué puedo quitar ya?</dt><dd>El Resumen suma cachés, registros, diagnósticos e instaladores antiguos, y te dice de dónde sale cada mega.</dd></div>
+    <div><dt>¿Qué tengo repetido?</dt><dd>Compara los archivos byte a byte. Eliges la copia que se queda y vuelve a comprobarla antes de mover las demás.</dd></div>
+    <div><dt>¿Qué deja una app al irse?</dt><dd>Reúne la app y los datos que llevan su identificador exacto. Lo que puede ser tuyo aparece sin marcar. También busca restos de apps que ya no están.</dd></div>
+    <div><dt>¿Cuánto pesan mis proyectos?</dt><dd>Encuentra <code>node_modules</code>, <code>target</code> y otras carpetas que se vuelven a generar. Si Git guarda algo dentro, no se tocan.</dd></div>
+    <div><dt>¿Cómo va mi Mac ahora?</dt><dd>Procesador, memoria, disco, red, batería y las apps que más consumen. Una nota de salud explica cada punto que resta.</dd></div>
+  </dl></div></section>
 <section class="claro" id="carpetas"><div class="caja"><h2>Mira en cuatro carpetas</h2>
-<p class="entrada">Busca archivos que llevan más de 30 días sin cambios. Puedes ajustarlo a 7, 14, 60 o 90.</p><table><thead><tr><th scope="col">Grupo</th><th scope="col">Dónde</th><th scope="col">Qué propone</th></tr></thead><tbody>
+<p class="entrada">El análisis rápido busca archivos que llevan más de 30 días sin cambios. Puedes ajustarlo a 7, 14, 60 o 90.</p><table><thead><tr><th scope="col">Grupo</th><th scope="col">Dónde</th><th scope="col">Qué propone</th></tr></thead><tbody>
     <tr><th scope="row">Cachés</th><td><code>~/Library/Caches</code></td><td>Deja fuera bases de datos, preferencias, bloqueos y llaveros.</td></tr>
     <tr><th scope="row">Registros</th><td><code>~/Library/Logs</code></td><td>Archivos .log y .log.gz.</td></tr>
     <tr><th scope="row">Diagnósticos</th><td><code>~/Library/Logs/DiagnosticReports</code></td><td>Informes de cierres y bloqueos de apps.</td></tr>
-    <tr><th scope="row">Instaladores</th><td><code>~/Downloads</code></td><td>Solo .dmg y .pkg. Viene desactivada, y macOS te pide permiso al activarla.</td></tr>
+    <tr><th scope="row">Instaladores</th><td><code>~/Downloads</code></td><td>Solo .dmg, .pkg, .iso y .xip. Viene desactivada, y macOS te pide permiso al activarla.</td></tr>
   </tbody></table></div></section>
 <section class="papelera"><div class="caja"><div><h2>Nunca vacía la Papelera</h2>
 <p class="entrada">Nada viene marcado. Lo que marcas va a la Papelera y se queda ahí. El espacio se libera cuando la vacías tú en Finder.</p></div>
@@ -46,19 +53,19 @@
     <div><dt>Tu Papelera</dt><dd>Lo que mueves se queda ahí hasta que tú la vacíes en Finder.</dd></div>
     <div><dt>Lo que no ves</dt><dd>Si una búsqueda oculta algo que habías marcado, el botón se bloquea hasta que revises toda la selección.</dd></div>
     <div><dt>Un archivo que ha cambiado</dt><dd>Si el tamaño, la fecha o el propio archivo no coinciden, lo deja donde está.</dd></div>
-    <div><dt>Archivos de otros</dt><dd>Omite los de otros usuarios y discos, los enlaces, los paquetes y los elementos ocultos o bloqueados.</dd></div>
+    <div><dt>Lo que no es tuyo</dt><dd>Omite las apps de Apple, los archivos de otros usuarios, los enlaces y lo bloqueado. Los discos externos solo los lee.</dd></div>
     <div><dt>La red</dt><dd>No se conecta a nada, no tiene telemetría y no deja servicios en segundo plano.</dd></div>
-    <div><dt>Nombres en el historial</dt><dd>Guarda fecha, recuento y tamaño de hasta 30 limpiezas. Sin nombres ni rutas, y puedes borrarlo.</dd></div>
+    <div><dt>Nombres en el historial</dt><dd>Guarda fecha, recuento y tamaño de hasta 30 limpiezas, y puedes borrarlo. Solo los perfiles que tú crees recuerdan carpetas.</dd></div>
   </dl></div></section>
-<section id="cifras"><div class="caja par"><div><h2>Busca entre 300.000 archivos en 39 ms</h2>
-<p class="nota">Mediana de tres repeticiones con archivos ficticios. Depende del equipo. <a href="datos/rendimiento.csv">Datos en CSV</a> y <a href="informe.html">método en el informe</a>.</p></div><table class="numeros"><thead><tr><th scope="col">Archivos</th><th scope="col">Buscar</th><th scope="col">Ordenar por nombre</th></tr></thead><tbody>
-    <tr><th scope="row">10.000</th><td data-c="Buscar">1 ms</td><td data-c="Ordenar">3 ms</td></tr>
-    <tr><th scope="row">100.000</th><td data-c="Buscar">12 ms</td><td data-c="Ordenar">62 ms</td></tr>
-    <tr><th scope="row">300.000</th><td data-c="Buscar">39 ms</td><td data-c="Ordenar">209 ms</td></tr>
+<section id="cifras"><div class="caja par"><div><h2>Busca entre 300.000 archivos en 61 ms</h2>
+<p class="nota">Versión 2.0. Mediana de tres repeticiones con archivos ficticios y otras apps abiertas. Depende del equipo. <a href="datos/rendimiento-2.0.csv">Datos en CSV</a> y <a href="informe.html">método en el informe</a>.</p></div><table class="numeros"><thead><tr><th scope="col">Archivos</th><th scope="col">Buscar</th><th scope="col">Ordenar por nombre</th></tr></thead><tbody>
+    <tr><th scope="row">10.000</th><td data-c="Buscar">2 ms</td><td data-c="Ordenar">2 ms</td></tr>
+    <tr><th scope="row">100.000</th><td data-c="Buscar">18 ms</td><td data-c="Ordenar">43 ms</td></tr>
+    <tr><th scope="row">300.000</th><td data-c="Buscar">61 ms</td><td data-c="Ordenar">187 ms</td></tr>
   </tbody></table></div></section>
 <section class="claro" id="instalar"><div class="caja par"><div><h2>Instálala en tres pasos</h2>
 <p class="entrada">Necesitas macOS 14 o posterior, con chip de Apple o Intel.</p>
-<p class="acciones"><a class="boton" href="https://github.com/AlessioGonzalez/PouchBrisa/releases/latest/download/PouchBrisa-Mac.zip">Descargar la beta 0.3.1</a></p><p class="nota"><strong>Es una beta sin firma de Apple.</strong> Si macOS la bloquea, compílala con <code>bash build.sh</code> o mira cómo <a href="https://support.apple.com/es-es/guide/mac-help/mh40616/mac">abrir apps de desarrolladores no identificados</a>. No desactives Gatekeeper.</p></div>
+<p class="acciones"><a class="boton" href="https://github.com/AlessioGonzalez/PouchBrisa/releases/latest/download/PouchBrisa-Mac.zip">Descargar PouchBrisa 2.0</a></p><p class="nota"><strong>La app no lleva firma de Apple.</strong> Si macOS la bloquea, compílala con <code>bash build.sh</code> o mira cómo <a href="https://support.apple.com/es-es/guide/mac-help/mh40616/mac">abrir apps de desarrolladores no identificados</a>. No desactives Gatekeeper.</p></div>
 <div><ol>
     <li><h3>Descarga y descomprime</h3><p>Haz doble clic en el ZIP.</p></li>
     <li><h3>Muévela a Aplicaciones</h3><p>Ábrela desde ahí.</p></li>
@@ -66,9 +73,9 @@
   </ol><p class="acciones"><a href="https://github.com/AlessioGonzalez/PouchBrisa/blob/main/docs/instalacion.md">Guía de instalación</a><a href="https://github.com/AlessioGonzalez/PouchBrisa">Código en GitHub</a></p></div></div></section>
 <section><div class="caja par"><h2>Antes de decidir</h2><div>
   <details><summary>¿Es seguro quitar cachés y registros?</summary><p>Que un archivo sea antiguo no prueba que sobre. Algunas apps guardan contenido sin conexión en su caché y otras lo volverán a descargar. Por eso revisas cada archivo.</p></details>
-  <details><summary>¿Qué permisos pide?</summary><p>Ninguno, salvo que actives Instaladores: entonces macOS te pide permiso para leer Descargas.</p></details>
+  <details><summary>¿Qué permisos pide?</summary><p>Los de las carpetas que elijas. Si macOS no deja desinstalar una app, actívala en Gestión de apps y, para sus contenedores, en Acceso total al disco. Los avisos son opcionales.</p></details>
   <details><summary>¿Cómo la desinstalo?</summary><p>Muévela a la Papelera. No instala nada más. El historial está en sus preferencias y puedes borrarlo antes desde la app.</p></details>
-  <details><summary>¿Qué falta por validar?</summary><p>VoiceOver, el teclado y la Papelera real en sesión gráfica. Lo cuenta el <a href="informe.html">informe técnico</a>.</p></details>
+  <details><summary>¿Qué falta por validar?</summary><p>VoiceOver, el teclado, la Papelera real, un Mac con Intel y discos externos. El <a href="informe.html">informe técnico</a> describe la versión 0.3.</p></details>
   </div></div></section>
 <section class="as" aria-labelledby="t-as"><div class="caja"><div><h2 id="t-as">El as de tréboles</h2><p class="entrada">Kibi, el hámster de Pouch, lleva unas hojas archivadas. La turquesa es la que has marcado.</p><button class="girar" type="button" hidden>Girar la carta</button></div>
 <div class="carta"><img src="web/pagina/as-brisa.webp" width="960" height="1200" loading="lazy" alt="Carta de aluminio negro: el as de tréboles tiene la cara de Kibi y cinco hojas archivadas, una de ellas turquesa"><video data-src="web/pagina/as-brisa.mp4" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div></div></section>

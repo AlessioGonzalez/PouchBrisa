@@ -4,7 +4,7 @@ import {WebGLRenderer, Scene, PerspectiveCamera, PlaneGeometry, Mesh, ShaderMate
 import {limita, suave, acerca} from './base.js';
 
 // Tres hiladas de altura distinta. Una lista dentro de otra es una columna con dos hojas apiladas.
-const HILADAS = [['anillo', 'resumen', ['barras', 'papelera']], ['lista', ['fila', 'muestras'], 'archivos', 'ajustes', 'degradado'], ['actividad', 'categorias', 'paisaje']];
+const HILADAS = [['anillo', 'resumen', ['barras', 'papelera']], ['duplicados', ['fila', 'muestras'], 'archivos', 'ajustes', 'apps'], ['actividad', 'categorias', 'proyectos']];
 const ANCHO = 12, HUECO = .2, SALTO = ANCHO * .43, DESFASE = [0, 1.55, 3.3], ONDAS = 4;
 
 function reparte(razon) {

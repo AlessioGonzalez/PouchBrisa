@@ -37,12 +37,12 @@ struct Sidebar: View {
 
     var body: some View {
         List(selection: $selection) {
-            Label("Resumen", systemImage: "chart.pie").tag(Page.overview)
-            Label("Archivos", systemImage: "folder")
+            Label { Text("Resumen") } icon: { Image(systemName: "chart.pie").foregroundStyle(.primary) }.tag(Page.overview)
+            Label { Text("Archivos") } icon: { Image(systemName: "folder").foregroundStyle(.primary) }
                 .accessibilityValue(countLabel(model.files.count))
                 .badge(model.files.count)
                 .tag(Page.files(nil))
-            Label("Actividad", systemImage: "clock.arrow.circlepath").tag(Page.history)
+            Label { Text("Actividad") } icon: { Image(systemName: "clock.arrow.circlepath").foregroundStyle(.primary) }.tag(Page.history)
             Section("Categorías") {
                 ForEach(FileGroup.allCases) { group in
                     Label {
@@ -53,6 +53,19 @@ struct Sidebar: View {
                     .accessibilityValue(countLabel(model.stats[group]?.count ?? 0))
                     .badge(model.stats[group]?.count ?? 0)
                     .tag(Page.files(group))
+                }
+            }
+            Section("Almacenamiento") {
+                ForEach(Area.allCases, id: \.self) { area in
+                    Label { Text(area.rawValue) } icon: { Image(systemName: area.symbol).foregroundStyle(Color.pouch) }
+                        .badge(model.badge(area))
+                        .tag(Page.explore(area))
+                }
+            }
+            Section("Mantenimiento") {
+                ForEach(Tool.allCases, id: \.self) { tool in
+                    Label { Text(tool.rawValue) } icon: { Image(systemName: tool.symbol).foregroundStyle(Color.pouch) }
+                        .tag(Page.tool(tool))
                 }
             }
         }
@@ -294,16 +307,14 @@ struct Overview: View {
     private var title: String {
         if model.busy { return model.moving ? "Enviando a la Papelera" : "Analizando" }
         if !scanned { return "Listo para analizar" }
-        if model.files.isEmpty && model.inaccessible > 0 { return "Análisis incompleto" }
+        if model.inaccessible > 0 { return "Análisis incompleto" }
         return model.files.isEmpty ? "Todo en orden" : countLabel(model.files.count) + " para revisar"
     }
 
     private var subtitle: String {
         if model.busy { return model.status ?? "" }
         if !scanned { return "Busca archivos con más de \(model.options.days) días en las categorías activas." }
-        if model.files.isEmpty && model.inaccessible > 0 {
-            return "No se pudieron revisar todas las carpetas. Comprueba los permisos y vuelve a analizar."
-        }
+        if model.inaccessible > 0 { return "Revisa los permisos y vuelve a analizar. " + model.incomplete.joined(separator: ", ") }
         return model.files.isEmpty ? "No hay archivos antiguos en las categorías activas."
                                    : "El espacio se libera al vaciar la Papelera."
     }
@@ -315,6 +326,11 @@ struct Overview: View {
                 Text(subtitle).font(.callout).foregroundStyle(.primary)
             }
             actions
+            if !model.busy {
+                Button { model.navigate(.explore(.scope)) } label: {
+                    Label(model.catalog == nil ? "Buscar duplicados…" : "Volver al inventario", systemImage: "doc.on.doc")
+                }.buttonStyle(.link)
+            }
             HStack {
                 Text("Categorías").font(.headline)
                 Spacer()
